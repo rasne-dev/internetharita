@@ -1,10 +1,14 @@
-const CACHE = 'iharita-v138';
+const CACHE = 'iharita-v139';
 const ASSETS = [
   '/',
   '/index.html',
   '/harita.html',
   '/speedtest-verileri.html',
   '/rehber.html',
+  '/cayma-bedeli-hesaplama.html',
+  '/vdsl-hat-analizi.html',
+  '/fiber-basvuru-dilekcesi.html',
+  '/hiz-ihtiyaci-hesaplama.html',
   '/tarihce.html',
   '/hakkimizda.html',
   '/gizlilik-politikasi.html',

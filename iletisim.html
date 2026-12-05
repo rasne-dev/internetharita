@@ -371,7 +371,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       <p>Genel sorularınız, kural veya telif hakkı ihlalleri ile iş birliği önerileri için doğrudan e-posta gönderebilirsiniz.</p>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto;">
         <a href="mailto:rasne.app@gmail.com" class="link-btn" style="flex:1;">rasne.app@gmail.com</a>
-        <button onclick="copyEmail(this)" class="link-btn" style="padding:10px 14px; cursor:pointer;" title="E-postayı Kopyala">📋 Kopyala</button>
+        <button type="button" onclick="copyEmail(this)" class="link-btn" style="padding:10px 14px; cursor:pointer;" title="E-postayı Kopyala">📋 Kopyala</button>
       </div>
     </div>
 
@@ -426,8 +426,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
-  localStorage.setItem('ih_theme', isLight ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  try { localStorage.setItem('ih_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#f5f8fc' : '#070b0f');
 }
@@ -450,14 +451,16 @@ function copyEmail(btn) {
   var email = 'rasne.app@gmail.com';
   function markCopied() {
     if (!btn) return;
-    var oldText = btn.textContent;
+    if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+    if (btn._copyTimer) clearTimeout(btn._copyTimer);
     btn.textContent = 'Kopyalandı! ✓';
     btn.style.borderColor = 'var(--success)';
     btn.style.color = 'var(--success)';
-    setTimeout(function(){
-      btn.textContent = oldText;
+    btn._copyTimer = setTimeout(function(){
+      btn.textContent = btn.dataset.origText;
       btn.style.borderColor = '';
       btn.style.color = '';
+      btn._copyTimer = null;
     }, 2000);
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {

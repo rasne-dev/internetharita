@@ -800,23 +800,30 @@ html.light .scroll-to-guide-btn:hover {
 }
 @media(max-width:768px){
   .map-legend-box {
-    bottom: max(12px, env(safe-area-inset-bottom, 12px));
-    left: 12px;
+    bottom: max(28px, calc(26px + env(safe-area-inset-bottom, 0px)));
+    left: 10px;
     right: auto;
-    padding: 7px 10px;
+    padding: 6px 9px;
     font-size: 9.5px;
     border-radius: 8px;
-    max-width: 140px;
+    max-width: 128px;
   }
   .zoom-hint {
-    bottom: max(48px, env(safe-area-inset-bottom, 48px));
+    top: 12px;
+    right: 12px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    max-width: calc(100% - 130px);
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 9.5px;
-    padding: 5px 10px;
+    padding: 5px 9px;
   }
   .scroll-to-guide-btn {
-    left: auto; right: 12px; transform: none;
-    bottom: max(12px, env(safe-area-inset-bottom, 12px));
-    padding: 6px 10px; font-size: 10px;
+    left: auto; right: 54px; transform: none;
+    bottom: max(28px, calc(26px + env(safe-area-inset-bottom, 0px)));
+    padding: 5px 10px; font-size: 9.5px;
   }
   .scroll-to-guide-btn:hover { transform: translateY(-2px); }
   /* Sidebar açıkken legend, zoom-hint ve guide butonu gizlensin (çakışma önleme) */
@@ -2268,10 +2275,14 @@ html.colorblind-mode .speed-shape, html.colorblind-mode .legend-shape { display:
   .logo-text { font-size: 12px; display: inline-block !important; }
   .logo-icon { width: 24px; height: 24px; }
   .nav-right { margin-left: 0; gap: 4px; }
-  #navAddPinBtn {
+  #navAddPinBtn,
+  html.light #navAddPinBtn {
     display: inline-flex !important; padding: 3px 8px !important; font-size: 10.5px !important;
     border-radius: 6px; background: var(--accent-dim) !important; border: 1px solid var(--accent) !important;
     color: var(--accent) !important; font-weight: 700; box-shadow: none !important; transform: none !important;
+  }
+  html.light #navAddPinBtn:hover {
+    background: var(--accent) !important; color: #ffffff !important;
   }
   #headerMaintenanceToggle { display: none !important; }
   .nav-badge { font-size: 9px; padding: 1px 5px; }
@@ -10424,7 +10435,7 @@ function populateIlSelect() {
   const sel = document.getElementById('manualIl');
   if (sel.options.length > 1) return;
   const iller = Object.keys(IL_COORDS).sort((a,b) => a.localeCompare(b,'tr'));
-  sel.innerHTML = '<option value="">İl seçin...</option>' + iller.map(il => `<option value="${escAttr(il)}">${escHtml(il)}</option>`).join('');
+  sel.innerHTML = '<option value="">İl seçin...</option>' + iller.map(il => `<option value="${escHtml(il)}">${escHtml(il)}</option>`).join('');
 }
 
 async function onManualIlChange() {
@@ -10453,7 +10464,7 @@ async function onManualIlChange() {
       if (document.getElementById('manualIl').value !== il) return;
       if (provEntry.districts.length > 0) {
         ilceSel.innerHTML = '<option value="">İlçe seçin...</option>' +
-          provEntry.districts.map(d => `<option value="${escAttr(d.name)}" data-id="${d.id}">${escHtml(d.name)}</option>`).join('');
+          provEntry.districts.map(d => `<option value="${escHtml(d.name)}" data-id="${d.id}">${escHtml(d.name)}</option>`).join('');
         ilceSel.disabled = false;
         return;
       }
@@ -10463,7 +10474,7 @@ async function onManualIlChange() {
   const local = ILCE_MAP[il] || [];
   if (local.length) {
     ilceSel.innerHTML = '<option value="">İlçe seçin...</option>' +
-      [...local].sort((a,b) => a.localeCompare(b,'tr')).map(i => `<option value="${escAttr(i)}">${escHtml(i)}</option>`).join('');
+      [...local].sort((a,b) => a.localeCompare(b,'tr')).map(i => `<option value="${escHtml(i)}">${escHtml(i)}</option>`).join('');
     ilceSel.disabled = false;
   } else {
     ilceSel.innerHTML = '<option value="">İlçe listesi yüklenemedi</option>';
@@ -10504,7 +10515,7 @@ async function onManualIlceChange() {
       const mahList = distId ? (provEntry.mahalleByDistrictId.get(distId) || []) : [];
       if (mahList.length > 0) {
         mahalleSel.innerHTML = '<option value="">Mahalle seçin...</option>' +
-          mahList.map(m => `<option value="${escAttr(m.name)}" data-id="${m.id}">${escHtml(m.name)}</option>`).join('');
+          mahList.map(m => `<option value="${escHtml(m.name)}" data-id="${m.id}">${escHtml(m.name)}</option>`).join('');
         mahalleSel.disabled = false;
         return;
       }
@@ -10544,7 +10555,7 @@ async function onManualMahalleChange() {
         streets = [`${baseMah} Küme Evler`, `${baseMah} Merkez Sokak`];
       }
       sokakSel.innerHTML = '<option value="">Cadde / Sokak seçin...</option>' +
-        streets.map(s => `<option value="${escAttr(s)}">${escHtml(s)}</option>`).join('');
+        streets.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
       sokakSel.disabled = false;
       return;
     } catch (e) {
@@ -14300,13 +14311,13 @@ function openCompareModal(preselectedProvince) {
     const defaultA = issList.includes('TurkNet') ? 'TurkNet' : (issList[0] || '');
     const defaultB = issList.includes('Türk Telekom') ? 'Türk Telekom' : (issList[1] || issList[0] || '');
 
-    selA.innerHTML = issList.map(name => `<option value="${escAttr(name)}" ${name === defaultA ? 'selected' : ''}>${escHtml(name)}</option>`).join('');
-    selB.innerHTML = issList.map(name => `<option value="${escAttr(name)}" ${name === defaultB ? 'selected' : ''}>${escHtml(name)}</option>`).join('');
+    selA.innerHTML = issList.map(name => `<option value="${escHtml(name)}" ${name === defaultA ? 'selected' : ''}>${escHtml(name)}</option>`).join('');
+    selB.innerHTML = issList.map(name => `<option value="${escHtml(name)}" ${name === defaultB ? 'selected' : ''}>${escHtml(name)}</option>`).join('');
   }
 
   if (selLoc) {
     selLoc.innerHTML = '<option value="">🇹🇷 Tüm Türkiye (Genel)</option>' +
-      ilList.map(il => `<option value="${escAttr(il)}" ${preselectedProvince === il ? 'selected' : ''}>📍 ${escHtml(il)}</option>`).join('');
+      ilList.map(il => `<option value="${escHtml(il)}" ${preselectedProvince === il ? 'selected' : ''}>📍 ${escHtml(il)}</option>`).join('');
   }
 
   updateCompareData();
@@ -15867,10 +15878,13 @@ function setGauge(mbps, maxMbps, color) {
   const pct = Math.min((mbps || 0) / safeMax, 1);
   document.getElementById('sgFill').style.strokeDashoffset = 427 * (1 - pct);
   document.getElementById('sgFill').style.stroke = color || 'var(--accent)';
-  document.getElementById('stVal').textContent = mbps >= 1000 ? (mbps/1000).toFixed(1)+'G' : Math.round(mbps || 0);
+  document.getElementById('stVal').textContent = mbps >= 1000 ? (mbps/1000).toFixed(2)+'G' : (mbps > 0 && mbps < 10 && Math.abs(mbps - Math.round(mbps)) >= 0.05 ? mbps.toFixed(1) : Math.round(mbps || 0));
 }
 function formatMbps(v) {
-  return v >= 1000 ? (v / 1000).toFixed(2) + 'G' : String(Math.round(v || 0));
+  const n = Number(v) || 0;
+  if (n >= 1000) return (n / 1000).toFixed(2) + 'G';
+  if (n > 0 && n < 10 && Math.abs(n - Math.round(n)) >= 0.05) return n.toFixed(1);
+  return String(Math.round(n));
 }
 function liveLogReset() {
   const log = document.getElementById('stLiveLog');
@@ -16528,7 +16542,8 @@ async function runMultiStreamSpeedTest() {
   const trimmedPeakDL = dlSustainedWindows.length >= 3 ? calcTrimmedBandwidth(dlSustainedWindows, 0.40, 0.92) : throughputDL;
   const p85DL = dlSustainedWindows.length >= 3 ? calcPercentileVal(dlSustainedWindows, 0.85) : throughputDL;
   const steadyStateDL = dlSustainedWindows.length >= 3 ? ((trimmedPeakDL * 0.55) + (p85DL * 0.45)) : throughputDL;
-  const finalDL = Math.max(1, Math.round(Math.max(throughputDL, steadyStateDL)));
+  const rawFinalDL = Math.max(throughputDL, steadyStateDL);
+  const finalDL = rawFinalDL < 10 ? Math.max(0.5, Math.round(rawFinalDL * 10) / 10) : Math.round(rawFinalDL);
   document.getElementById('stDLVal').textContent = formatMbps(finalDL);
 
   // 3. AŞAMA: ADAPTİF ÇOK KANALLI SUNUCU ONAYLI YÜKLEME (SERVER-CONFIRMED UPLOAD)
@@ -16536,15 +16551,15 @@ async function runMultiStreamSpeedTest() {
   document.getElementById('stSub').textContent = 'Yükleme hızı ölçülüyor...';
   document.getElementById('sgFill').style.stroke = 'var(--success)';
 
-  // DÜZELTME (yükleme): Blok boyutu önceden İNDİRME hızına göre seçiliyordu. Asimetrik hatlarda (ör. 300/30)
-  // 6 MB x 6 akış = 36 MB havadaydı; 30 Mbps'te bu ~10 sn sürer, test 6 sn olduğu için hiçbir blok
-  // tamamlanmıyor ve sonuç ~1 Mbps çıkıyordu. Artık her akış kendi blok süresine göre ~600 ms hedefleyerek
-  // boyutunu uyarlar, ölçüm tamamlanan blok sayısına değil tarayıcının gönderdiği baytlara dayanır.
+  // Hız sınıfına göre adaptif akış ve blok boyutu:
+  // - ADSL (<15 Mbps): 2 akış + 32 KB başlangıç (tampon şişmesini ve geç onayı önler)
+  // - VDSL/Standart Fiber (15–249 Mbps): 4 akış + 128–512 KB başlangıç
+  // - Yüksek/Gigabit Fiber (>=250 Mbps): 6 akış + 1 MB başlangıç + 12 MB tavan (1 Gbps simetrik doygunluk)
   const ulDurationMs = 7000;
   const ulWarmupMs = 1500;
-  const ulStreamsCount = 4;
-  const UL_MIN_CHUNK = 65536, UL_MAX_CHUNK = 8000000, UL_TARGET_REQ_MS = 600;
-  const ulStartChunk = finalDL < 15 ? 65536 : (finalDL < 60 ? 131072 : 524288);
+  const ulStreamsCount = finalDL < 15 ? 2 : (finalDL >= 250 ? 6 : 4);
+  const UL_MIN_CHUNK = 32768, UL_MAX_CHUNK = 12000000, UL_TARGET_REQ_MS = 600;
+  const ulStartChunk = finalDL < 15 ? 32768 : (finalDL < 60 ? 131072 : (finalDL >= 250 ? 1048576 : 524288));
   const ulBuffer = new Uint8Array(UL_MAX_CHUNK); // tek sefer ayrılır, her istekte subarray gönderilir
 
   let ulConfirmedBytes = 0;
@@ -16668,7 +16683,7 @@ async function runMultiStreamSpeedTest() {
           if (elapsed >= ulWarmupMs && dt >= 0.75 && windowMbps > 0) {
             ulSustainedWindows.push(windowMbps);
           }
-          const liveMbps = Math.max(1, Math.round(windowMbps));
+          const liveMbps = windowMbps < 10 ? Math.max(0.1, Math.round(windowMbps * 10) / 10) : Math.round(windowMbps);
           liveLogAppend('↑', liveMbps);
           if (liveMbps > liveMax) liveMax = Math.ceil(liveMbps * 1.25 / 50) * 50;
           setGauge(liveMbps, liveMax, 'var(--success)');
@@ -16697,6 +16712,7 @@ async function runMultiStreamSpeedTest() {
 
   // Nihai yükleme hızı: son onay zamanını baz alarak kesilen son paketlerin süresini paydaya katma
   let measuredUL = 0;
+  let confirmedAnchorUL = 0;
   if (ulWarmupTime !== null && ulEndTime !== null && (ulEndTime - ulWarmupTime) > 500) {
     const dtSec = (ulEndTime - ulWarmupTime) / 1000;
     const confirmEnd = (ulLastConfirmTime && ulLastConfirmTime > ulWarmupTime) ? ulLastConfirmTime : ulEndTime;
@@ -16704,16 +16720,24 @@ async function runMultiStreamSpeedTest() {
     const virtMbps = (((ulEndVirtualBytes - ulWarmupVirtualBytes) * 8) / dtSec / 1e6) * UL_OVERHEAD_FACTOR;
     const confMbps = (((ulEndConfirmed - ulWarmupConfirmed) * 8) / dtConfirmSec / 1e6) * UL_OVERHEAD_FACTOR;
     // Tarayıcı/modem tamponu (bufferbloat) 'gönderildi' baytını şişirebilir; sunucunun son onayladığı zamana göre hesapla.
-    measuredUL = (ulEndConfirmed - ulWarmupConfirmed) >= 4 * UL_MIN_CHUNK ? confMbps : virtMbps;
+    if ((ulEndConfirmed - ulWarmupConfirmed) >= 4 * UL_MIN_CHUNK && confMbps > 0) {
+      measuredUL = confMbps;
+      confirmedAnchorUL = confMbps;
+    } else {
+      measuredUL = virtMbps;
+    }
   } else if (ulEndTime !== null && (ulEndTime - ulStart) > 500) {
     const confirmEnd = (ulLastConfirmTime && ulLastConfirmTime > ulStart) ? ulLastConfirmTime : ulEndTime;
     measuredUL = ((ulConfirmedBytes * 8) / Math.max(0.5, (confirmEnd - ulStart) / 1000) / 1e6) * UL_OVERHEAD_FACTOR;
+    confirmedAnchorUL = measuredUL;
   }
   const trimmedWindowUL = ulSustainedWindows.length
     ? calcTrimmedBandwidth(ulSustainedWindows, 0.30, 0.90)
     : 0;
-  const rawFinalUL = Math.max(measuredUL, trimmedWindowUL);
-  const finalUL = Math.max(1, Math.round(rawFinalUL));
+  // Sunucu onayı güçlüyse OS tamponundan şişmiş pencere hızının sonucu 2-4x yukarı çekmesini engelle
+  const boundedWindowUL = confirmedAnchorUL > 0 ? Math.min(trimmedWindowUL, confirmedAnchorUL * 1.12) : trimmedWindowUL;
+  const rawFinalUL = Math.max(measuredUL, boundedWindowUL);
+  const finalUL = rawFinalUL < 10 ? Math.max(0.1, Math.round(rawFinalUL * 10) / 10) : Math.round(rawFinalUL);
 
   finalizeSpeedTestUI(finalDL, finalUL, finalPing);
 }

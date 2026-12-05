@@ -468,7 +468,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       </a>
       <div class="nav-right-actions">
         <a href="/harita.html#pin" class="btn-cta" style="white-space:nowrap;"><span class="add-text-full">+ Veri Ekle</span><span class="add-text-short">+ Ekle</span></a>
-        <button class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()" title="Tema Değiştir" aria-label="Tema Değiştir">☀️</button>
+        <button type="button" class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()" title="Tema Değiştir" aria-label="Tema Değiştir">☀️</button>
       </div>
     </div>
 
@@ -542,8 +542,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
   <!-- SEKMELER -->
   <div class="view-tabs" role="tablist" aria-label="Hız sıralaması görünümleri">
-    <button class="view-tab-btn active" id="tabWorldBtn" role="tab" aria-selected="true" onclick="switchTab('world')">🌍 Dünya Ülkeleri Sıralaması</button>
-    <button class="view-tab-btn" id="tabTurkeyBtn" role="tab" aria-selected="false" onclick="switchTab('turkey')">📋 Türkiye İl ve Bölge Dağılımı (81 İl)</button>
+    <button type="button" class="view-tab-btn active" id="tabWorldBtn" role="tab" aria-selected="true" onclick="switchTab('world')">🌍 Dünya Ülkeleri Sıralaması</button>
+    <button type="button" class="view-tab-btn" id="tabTurkeyBtn" role="tab" aria-selected="false" onclick="switchTab('turkey')">📋 Türkiye İl Dağılımı (81 İl)</button>
   </div>
 
   <!-- 1. GÖRÜNÜM: DÜNYA ÜLKELERİ -->
@@ -595,7 +595,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <div class="filter-bar">
       <div class="search-input-wrap">
         <span class="search-icon">🔍</span>
-        <input type="search" id="trSearch" aria-label="İl veya bölge ara" placeholder="İl veya bölge ara (örn: İstanbul, İzmir, Ankara)..." oninput="filterTrTable()" onsearch="filterTrTable()">
+        <input type="search" id="trSearch" aria-label="İl ara" placeholder="İl ara (örn: İstanbul, İzmir, Ankara)..." oninput="filterTrTable()" onsearch="filterTrTable()">
       </div>
       <div style="font-size:12px; color:var(--text3);">
         Toplam <strong id="trCityCount" style="color:var(--text);">81</strong> il listeleniyor
@@ -1100,11 +1100,18 @@ function runComparison() {
 
   const other = worldData.find(x => x.rank === rank);
   const tr = worldData.find(x => x.isCurrent);
+  if (!other || !tr) return;
 
+  const rawDiff = other.dl - tr.dl;
   const ratio = (other.dl / tr.dl).toFixed(1);
-  const diff = (other.dl - tr.dl).toFixed(1);
+  const diff = Math.abs(rawDiff).toFixed(1);
 
-  if (other.dl > tr.dl) {
+  if (Math.abs(rawDiff) < 0.05) {
+    res.innerHTML = `
+      <strong>🇹🇷 Türkiye</strong> (${tr.dl} Mbps) ile <strong>${other.flag} ${other.name}</strong> (${other.dl} Mbps)
+      <span style="color:var(--accent); font-weight:700;">aynı medyan indirme hızına</span> sahiptir.
+    `;
+  } else if (rawDiff > 0) {
     res.innerHTML = `
       <strong>${other.flag} ${other.name}</strong> (${other.dl} Mbps), <strong>🇹🇷 Türkiye</strong>'den (${tr.dl} Mbps) 
       <span style="color:var(--accent); font-weight:700;">${ratio} kat</span> (yaklaşık <span style="color:#22c55e;">+${diff} Mbps</span>) daha hızlı internete sahiptir.
@@ -1112,15 +1119,16 @@ function runComparison() {
   } else {
     res.innerHTML = `
       <strong>🇹🇷 Türkiye</strong> (${tr.dl} Mbps), <strong>${other.flag} ${other.name}</strong>'dan (${other.dl} Mbps) 
-      <span style="color:#22c55e; font-weight:700;">daha hızlıdır</span> (+${Math.abs(diff)} Mbps).
+      <span style="color:#22c55e; font-weight:700;">daha hızlıdır</span> (+${diff} Mbps).
     `;
   }
 }
 
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
-  localStorage.setItem('ih_theme', isLight ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  try { localStorage.setItem('ih_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#f5f8fc' : '#070b0f');
 }

@@ -721,6 +721,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <a href="#cayma-bedeli" class="guide-pill">🧮 Cayma Bedeli Hesaplama</a>
     <a href="#sss" class="guide-pill">❓ SSS</a>
   </div>
+  <div style="margin-top:12px;font-size:12px;color:var(--text3);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;">
+    <span>Ayrı araç sayfaları:</span>
+    <a href="/hiz-ihtiyaci-hesaplama.html" style="color:var(--accent);text-decoration:none;font-weight:600;">Kaç Mbps Gerekir?</a> ·
+    <a href="/vdsl-hat-analizi.html" style="color:var(--accent);text-decoration:none;font-weight:600;">VDSL Hat Analizi</a> ·
+    <a href="/fiber-basvuru-dilekcesi.html" style="color:var(--accent);text-decoration:none;font-weight:600;">Fiber Dilekçesi</a> ·
+    <a href="/cayma-bedeli-hesaplama.html" style="color:var(--accent);text-decoration:none;font-weight:600;">Cayma Bedeli &amp; THH</a>
+  </div>
 </header>
 
 
@@ -1723,8 +1730,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
-  localStorage.setItem('ih_theme', isLight ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  try { localStorage.setItem('ih_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#f5f8fc' : '#070b0f');
 }

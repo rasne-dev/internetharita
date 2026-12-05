@@ -187,12 +187,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 </section>
 
 <section id="rehber">
-<h2>Rehber yazıları</h2>
+<h2>Rehber yazıları ve ücretsiz araçlar</h2>
 <div class="grid">
-<a class="card" href="/rehber.html" style="color:inherit;text-decoration:none"><h3>🔌 Altyapı Türleri Karşılaştırması</h3><p>Fiber, VDSL, ADSL ve kablo teknolojilerinin farkları ve hangi durumda hangisinin mantıklı olduğu.</p></a>
-<a class="card" href="/rehber.html" style="color:inherit;text-decoration:none"><h3>📊 VDSL Hat Değerleri &amp; SNR Margin</h3><p>Modem arayüzündeki değerleri nasıl okuyacağınız ve hattınızın sağlıklı olup olmadığını anlama yolları.</p></a>
-<a class="card" href="/rehber.html" style="color:inherit;text-decoration:none"><h3>📝 Binaya Fiber Nasıl Getirilir?</h3><p>Mahalleye ve binaya fiber talep etme sürecinde izleyebileceğiniz adımlar ve dilekçe yaklaşımı.</p></a>
-<a class="card" href="/rehber.html" style="color:inherit;text-decoration:none"><h3>🧮 Taahhüt Cayma Bedeli &amp; Tüketici Hakları</h3><p>Taahhütlü hatlarda cayma bedelinin nasıl hesaplandığı ve tüketici olarak haklarınız.</p></a>
+<a class="card" href="/hiz-ihtiyaci-hesaplama.html" style="color:inherit;text-decoration:none"><h3>⚡ Kaç Mbps İnternet Gerekir?</h3><p>Kişi sayısı ve kullanım alışkanlığınıza göre ideal indirme, yükleme hızı ve altyapı türünü hesaplayın.</p></a>
+<a class="card" href="/vdsl-hat-analizi.html" style="color:inherit;text-decoration:none"><h3>📊 VDSL Hat Değerleri &amp; SNR Margin</h3><p>Modem arayüzündeki değerleri girerek saha dolabı mesafenizi ve kopma riskinizi anında analiz edin.</p></a>
+<a class="card" href="/fiber-basvuru-dilekcesi.html" style="color:inherit;text-decoration:none"><h3>📝 Binaya Fiber Talep Dilekçesi</h3><p>Apartmanınız için imza çizelgeli resmi fiber dönüşüm dilekçesini saniyeler içinde oluşturun ve yazdırın.</p></a>
+<a class="card" href="/cayma-bedeli-hesaplama.html" style="color:inherit;text-decoration:none"><h3>🧮 Taahhüt Cayma Bedeli &amp; THH Dilekçesi</h3><p>Yönetmelik Md. 22 ve 6502 SK. Md. 52/4 uyarınca yasal üst limiti hesaplayın ve TÜBİS itiraz dilekçesi hazırlayın.</p></a>
 </div>
 </section>
 
@@ -236,8 +236,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <script>
 function toggleTheme() {
 var isLight = document.documentElement.classList.toggle('light');
-localStorage.setItem('ih_theme', isLight ? 'light' : 'dark');
-document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+try { localStorage.setItem('ih_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+var btn = document.getElementById('themeBtn'); if (btn) btn.textContent = isLight ? '🌙' : '☀️';
 var meta = document.getElementById('themeColorMeta');
 if (meta) meta.setAttribute('content', isLight ? '#f5f8fc' : '#070b0f');
 }
@@ -264,6 +264,6 @@ if (_swRef || !_hadCtrl) return; _swRef = true; window.location.reload();
 window.addEventListener('load', function() { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function(r){ r.update().catch(function(){}); }).catch(function() {}); });
 }
 </script>
-<button class="back-to-top" id="backToTop" onclick="scrollToTop()" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
+<button type="button" class="back-to-top" id="backToTop" onclick="scrollToTop()" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
 </body>
 </html>

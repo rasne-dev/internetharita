@@ -494,8 +494,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
-  localStorage.setItem('ih_theme', isLight ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  try { localStorage.setItem('ih_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#f5f8fc' : '#070b0f');
 }

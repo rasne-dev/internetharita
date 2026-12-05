@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<!-- Google AdSense Doğrulama ve Reklam Kodu -->
+<meta name="google-adsense-account" content="ca-pub-9484247825024770">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9484247825024770" crossorigin="anonymous"></script>
+<script src="consent.js" defer></script>
+
+<title>Kaç Mbps İnternet Gerekir? Hız &amp; Paket Uygunluk Hesaplayıcı | İnternetHarita</title>
+<meta name="description" content="Ev veya ofisinizde kaç Mbps internet gerekli? Kişi sayısı, 4K yayın, online oyun, evden çalışma ve canlı yayın ihtiyacına göre ideal indirme, yükleme hızı ve altyapı türünü hesaplayın.">
+<meta name="keywords" content="kaç mbps internet gerekir, internet hız hesaplama, ev için kaç mbps yeterli, 4k netflix kaç mbps, online oyun için kaç mbps, fiber mi vdsl mi">
+<link rel="canonical" href="https://internetharita.com.tr/hiz-ihtiyaci-hesaplama.html">
+
+<meta property="og:title" content="Kaç Mbps İnternet Gerekir? Hız &amp; Paket Hesaplayıcı | İnternetHarita">
+<meta property="og:description" content="Hanenizdeki kişi sayısı ve aktivitelere göre gereken minimum indirme, yükleme hızı ve ping değerini anında hesaplayın.">
+<meta property="og:url" content="https://internetharita.com.tr/hiz-ihtiyaci-hesaplama.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://internetharita.com.tr/favicon-512x512.png">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="İnternetHarita">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kaç Mbps İnternet Gerekir? | İnternetHarita">
+<meta name="twitter:description" content="Kişi sayısı ve kullanım alışkanlığınıza göre ideal internet hızınızı hesaplayın.">
+<meta name="twitter:image" content="https://internetharita.com.tr/favicon-512x512.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "İnternet Hız ve Paket Uygunluk Hesaplayıcı",
+      "url": "https://internetharita.com.tr/hiz-ihtiyaci-hesaplama.html",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "tr-TR",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": "https://internetharita.com.tr/" },
+        { "@type": "ListItem", "position": 2, "name": "Altyapı Rehberi", "item": "https://internetharita.com.tr/rehber.html" },
+        { "@type": "ListItem", "position": 3, "name": "Hız İhtiyacı Hesaplama", "item": "https://internetharita.com.tr/hiz-ihtiyaci-hesaplama.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Online oyunlar için yüksek Mbps mi yoksa düşük ping mi önemlidir?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Oyun içi akıcılık için en kritik metrik düşük ping ve düşük paket kaybıdır. Ancak evdeki diğer cihazlar 4K video izlerken veya dosya indirirken ping fırlamasını (bufferbloat) önlemek için yeterli indirme ve yükleme kapasitesi gerekir." }
+        },
+        {
+          "@type": "Question",
+          "name": "4K Netflix veya YouTube izlemek için kaç Mbps gerekir?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Tek bir 4K UHD akış yaklaşık 15-25 Mbps indirme hızı tüketir. Evde aynı anda başka cihazlar da bağlıysa rahat bir deneyim için en az 50-100 Mbps paket önerilir." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" id="themeColorMeta" content="#070b0f">
+
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('ih_theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    if (t === 'light') document.documentElement.classList.add('light');
+  } catch(e) {}
+})();
+</script>
+
+<style>
+:root {
+  --bg: #070b0f; --surface: #0d1318; --surface2: #141c24; --surface3: #1c2733;
+  --border: #1e2d3d; --border2: #243444;
+  --accent: #00d4ff; --accent-dim: rgba(0,212,255,0.12);
+  --text: #e2eaf4; --text2: #8fa3b8; --text3: #4a6278;
+  --success: #22c55e; --warn: #f59e0b;
+  --font-mono: 'Space Mono', monospace; --font-body: 'DM Sans', sans-serif;
+  --nav-h: 58px;
+}
+html.light {
+  --bg: #eef2f6; --surface: #ffffff; --surface2: #e4eaf1; --surface3: #d8e1eb;
+  --border: #c8d3dc; --border2: #b5c2cc;
+  --accent: #0077cc; --accent-dim: rgba(0,119,204,0.10);
+  --text: #1a2332; --text2: #3d5368; --text3: #6a8096;
+  --success: #16a34a; --warn: #d97706;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased; padding-top: var(--nav-h); }
+nav { position: fixed; top:0; left:0; right:0; height: var(--nav-h); background: rgba(7,11,15,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 0 20px; }
+html.light nav { background: rgba(255,255,255,0.94); }
+.nav-container { width: 100%; max-width: 1120px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nav-top-row { display: contents; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+.logo-icon { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; }
+.logo-text { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text); }
+.logo-text span { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.btn-nav { padding: 6px 11px; border-radius: 8px; border: 1px solid transparent; color: var(--text2); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn-nav:hover { color: var(--text); background: var(--surface2); }
+.btn-nav.active { color: var(--accent); background: var(--accent-dim); border-color: rgba(0,212,255,0.25); }
+.nav-right-actions { display: flex; align-items: center; gap: 8px; }
+.btn-cta { padding: 6px 12px; background: var(--accent); color: #070b0f; border: 1px solid var(--accent); border-radius: 8px; font-weight: 700; font-size: 12px; text-decoration: none; white-space: nowrap; }
+html.light .btn-cta { color: #fff; }
+.theme-toggle-btn { width: 32px; height: 32px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.tab-text.short, .add-text-short { display: none; }
+
+.hero { max-width: 960px; margin: 0 auto; padding: 40px 20px 24px; text-align: center; }
+.breadcrumb { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text3); margin-bottom: 14px; flex-wrap: wrap; justify-content: center; }
+.breadcrumb a { color: var(--text2); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.hero-tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(0,212,255,0.25); padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; }
+.hero h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.25; font-weight: 700; margin-bottom: 12px; }
+.hero p { color: var(--text2); font-size: 15px; max-width: 720px; margin: 0 auto; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 12px 20px 64px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+.card h2 { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+.calc-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+.calc-household-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+.calc-hh-btn, .calc-chip { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text2); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left; font-family: var(--font-body); transition: all .15s; }
+.calc-hh-btn.active, .calc-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.calc-option-group { display: grid; gap: 8px; }
+.calc-result-box { background: var(--surface2); border: 1px solid var(--accent); border-radius: 12px; padding: 20px; }
+.calc-speed-big { font-family: var(--font-mono); font-size: 36px; font-weight: 700; color: var(--accent); margin: 6px 0 10px; }
+.calc-meta-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.calc-meta-pill { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface2); font-size: 11.5px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.04em; }
+tr:last-child td { border-bottom: none; }
+.tools-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+.tool-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-decoration: none; color: var(--text); }
+.tool-link:hover { border-color: var(--accent); }
+.tool-link strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--accent); }
+.tool-link span { font-size: 12px; color: var(--text2); }
+.back-to-top { position: fixed; bottom: 24px; right: 24px; z-index: 999; width: 40px; height: 40px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border2); color: var(--accent); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all .25s; }
+.back-to-top.visible { opacity: 1; visibility: visible; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  :root { --nav-h: 78px; }
+  nav { height: auto; min-height: var(--nav-h); padding: max(5px, env(safe-area-inset-top, 5px)) 8px 5px; }
+  .nav-container { flex-direction: column; gap: 3px; align-items: stretch; }
+  .nav-top-row { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 32px; }
+  .logo-text { font-size: 12px; }
+  .logo-icon { width: 24px; height: 24px; }
+  .tab-text.short, .add-text-short { display: inline !important; }
+  .tab-text.full, .add-text-full { display: none !important; }
+  .nav-links { width: 100%; overflow-x: auto; scrollbar-width: none; gap: 3px; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .btn-nav { flex: 1 0 auto; padding: 5px 6px; font-size: 10.5px; background: var(--surface2); border: 1px solid var(--border); }
+  .calc-grid { grid-template-columns: 1fr; }
+  .card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-top-row">
+      <a href="/" class="logo">
+        <div class="logo-icon"><img src="/logo.svg" alt="" width="32" height="32" style="width:100%;height:100%;display:block;"></div>
+        <span class="logo-text">internet<span>Harita</span></span>
+      </a>
+      <div class="nav-right-actions">
+        <a href="/harita.html#pin" class="btn-cta"><span class="add-text-full">+ Veri Ekle</span><span class="add-text-short">+ Ekle</span></a>
+        <button type="button" class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()" title="Tema Değiştir" aria-label="Tema Değiştir">☀️</button>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/harita.html" class="btn-nav">🗺 Harita</a>
+      <a href="/harita.html#bolgeler" class="btn-nav">🌍 <span class="tab-text full">Bölgeler</span><span class="tab-text short">Bölge</span></a>
+      <a href="/harita.html#istatistikler" class="btn-nav">📊 <span class="tab-text full">İstatistikler</span><span class="tab-text short">İstat.</span></a>
+      <a href="/speedtest-verileri.html" class="btn-nav">📡 <span class="tab-text full">Speedtest</span><span class="tab-text short">Speed</span></a>
+      <a href="/rehber.html" class="btn-nav active">📖 <span class="tab-text full">Rehber</span><span class="tab-text short">Rehber</span></a>
+      <a href="/tarihce.html" class="btn-nav">⏳ <span class="tab-text full">Tarihçe</span><span class="tab-text short">Tarihçe</span></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="breadcrumb">
+    <a href="/">Ana Sayfa</a> <span>/</span> <a href="/rehber.html">Altyapı Rehberi</a> <span>/</span> <span style="color:var(--accent);font-weight:700;">Hız İhtiyacı Hesaplama</span>
+  </div>
+  <div class="hero-tag">⚡ PAKET &amp; BANT GENİŞLİĞİ HESAPLAYICI</div>
+  <h1>Kaç Mbps İnternet Gerekir? Hız &amp; Paket Uygunluk Hesaplayıcı</h1>
+  <p>Ev veya ofisinizdeki kişi sayısını ve aynı anda yapılan aktiviteleri seçin; darboğaz (bufferbloat) yaşamadan kullanabileceğiniz minimum indirme, yükleme hızı ve ideal altyapı türünü hesaplayın.</p>
+</header>
+
+<main class="container">
+  <section class="card" aria-labelledby="speedCalcTitle">
+    <h2 id="speedCalcTitle" style="margin-bottom:16px;">⚡ İnteraktif Hız İhtiyacı Hesaplayıcı</h2>
+    <div class="calc-grid">
+      <div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">1. Evde / Ofiste Kaç Kişi İnternet Kullanıyor?</div>
+        <div class="calc-household-row" role="group" aria-label="Kişi sayısı seçimi">
+          <button type="button" class="calc-hh-btn" data-hh="1" aria-pressed="false" onclick="setCalcHousehold(1)">👤 1 Kişi</button>
+          <button type="button" class="calc-hh-btn active" data-hh="2" aria-pressed="true" onclick="setCalcHousehold(2)">👥 2–3 Kişi</button>
+          <button type="button" class="calc-hh-btn" data-hh="4" aria-pressed="false" onclick="setCalcHousehold(4)">👨‍👩‍👧‍👦 4–5 Kişi</button>
+          <button type="button" class="calc-hh-btn" data-hh="6" aria-pressed="false" onclick="setCalcHousehold(6)">🏢 6+ Kişi</button>
+        </div>
+
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">2. Aynı Anda Yapılan Aktiviteleri Seçin:</div>
+        <div class="calc-option-group" id="calcActivities">
+          <button type="button" class="calc-chip active" data-act="stream4k" aria-pressed="true" onclick="toggleCalcActivity(this)">📺 4K UHD Film / Dizi (Netflix, YouTube)</button>
+          <button type="button" class="calc-chip active" data-act="gaming" aria-pressed="true" onclick="toggleCalcActivity(this)">🎮 Online Rekabetçi Oyun (Valorant, CS2, FC)</button>
+          <button type="button" class="calc-chip" data-act="remoteWork" aria-pressed="false" onclick="toggleCalcActivity(this)">💼 Evden Çalışma &amp; Görüntülü Toplantı (Zoom/Teams)</button>
+          <button type="button" class="calc-chip" data-act="cloudBackup" aria-pressed="false" onclick="toggleCalcActivity(this)">☁️ Büyük Dosya / Oyun İndirme &amp; Bulut Yedekleme</button>
+          <button type="button" class="calc-chip" data-act="liveStream" aria-pressed="false" onclick="toggleCalcActivity(this)">🎥 Canlı Yayın Açma (Twitch / YouTube 1080p60)</button>
+          <button type="button" class="calc-chip" data-act="smartHome" aria-pressed="false" onclick="toggleCalcActivity(this)">🏠 Çoklu Akıllı Ev Cihazı &amp; Güvenlik Kamerası</button>
+        </div>
+      </div>
+
+      <div class="calc-result-box" id="calcResultBox" aria-live="polite">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Önerilen Minimum Bağlantı Profili</div>
+        <div class="calc-speed-big" id="calcRecDL">100 Mbps</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;" id="calcRecSummary"></div>
+        <div class="calc-meta-badges">
+          <span class="calc-meta-pill" id="calcRecUL">↑ Min. 15 Mbps Upload</span>
+          <span class="calc-meta-pill" id="calcRecPing">⚡ Maks. 20 ms Ping</span>
+          <span class="calc-meta-pill" id="calcRecTech">🟢 Önerilen: Fiber (FTTH) / İyi VDSL</span>
+        </div>
+        <div style="margin-top:16px;">
+          <a href="/harita.html#speedtest" class="btn-cta" style="display:inline-flex;padding:9px 14px;">⚡ Mevcut Hızını Şimdi Ölç</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AKTİVİTE BAZLI BANT GENİŞLİĞİ TABLOSU -->
+  <section class="card">
+    <h2>📊 Aktiviteye Göre Gerçek Bant Genişliği İhtiyacı</h2>
+    <p style="font-size:13.5px;color:var(--text2);">Operatör paketlerinde yalnızca indirme (Download) hızı öne çıkarılır; ancak görüntülü toplantı, bulut yedekleme ve canlı yayınlarda <strong>yükleme (Upload)</strong> hızı en az indirme kadar belirleyicidir:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Aktivite</th><th>İndirme (Download)</th><th>Yükleme (Upload)</th><th>İdeal Ping</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Full HD (1080p) Video</strong></td><td>5 – 8 Mbps</td><td>1 Mbps</td><td>&lt; 60 ms</td></tr>
+          <tr><td><strong>4K UHD Yayın (Netflix/YouTube)</strong></td><td>20 – 25 Mbps</td><td>2 Mbps</td><td>&lt; 50 ms</td></tr>
+          <tr><td><strong>Zoom / Teams HD Toplantı</strong></td><td>4 – 6 Mbps</td><td>4 – 6 Mbps</td><td>&lt; 30 ms</td></tr>
+          <tr><td><strong>Online Rekabetçi Oyun</strong></td><td>5 – 10 Mbps</td><td>3 – 5 Mbps</td><td>&lt; 20 ms</td></tr>
+          <tr><td><strong>Twitch / YouTube 1080p60 Canlı Yayın</strong></td><td>10+ Mbps</td><td>12 – 20+ Mbps</td><td>&lt; 15 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DİĞER ARAÇLAR -->
+  <section>
+    <h2 style="font-size:17px;margin-bottom:10px;">🔗 Diğer Ücretsiz Altyapı Araçları</h2>
+    <div class="tools-bar">
+      <a class="tool-link" href="/vdsl-hat-analizi.html"><strong>📊 VDSL Hat &amp; SNR Analizi</strong><span>Mevcut bakır hattınızın desteklediği hızı analiz edin.</span></a>
+      <a class="tool-link" href="/fiber-basvuru-dilekcesi.html"><strong>📝 Fiber Talep Dilekçesi</strong><span>Binanıza fiber getirtmek için hazır dilekçe oluşturun.</span></a>
+      <a class="tool-link" href="/cayma-bedeli-hesaplama.html"><strong>🧮 Cayma Bedeli Hesaplama</strong><span>Taahhüt iptalinde yasal üst limiti hesaplayın.</span></a>
+      <a class="tool-link" href="/harita.html"><strong>🗺 Canlı Altyapı Haritası</strong><span>Mahallenizde gerçekte kaç Mbps alındığını görün.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer style="border-top:1px solid var(--border);padding:32px 20px;text-align:center;font-size:12px;color:var(--text3);">
+  <div style="max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:center;">
+    <div>&copy; 2026 <strong>İnternetHarita</strong> — Bağımsız Türkiye İnternet Altyapı Haritası.</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+      <a href="/harita.html" style="color:var(--text2);text-decoration:none;">Harita</a>
+      <a href="/rehber.html" style="color:var(--text2);text-decoration:none;">Altyapı Rehberi</a>
+      <a href="/speedtest-verileri.html" style="color:var(--text2);text-decoration:none;">Speedtest Verileri</a>
+      <a href="/tarihce.html" style="color:var(--text2);text-decoration:none;">Tarihçe</a>
+      <a href="/hakkimizda.html" style="color:var(--text2);text-decoration:none;">Hakkımızda</a>
+      <a href="/gizlilik-politikasi.html" style="color:var(--text2);text-decoration:none;">Gizlilik</a>
+      <a href="/kullanim-sartlari.html" style="color:var(--text2);text-decoration:none;">Şartlar</a>
+      <a href="/iletisim.html" style="color:var(--text2);text-decoration:none;">İletişim</a>
+      <button type="button" data-consent-open style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:inherit;font-family:inherit;padding:0;">🍪 Çerez Tercihleri</button>
+    </div>
+  </div>
+</footer>
+
+<button type="button" class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
+
+<script>
+function toggleTheme() {
+  var isLight = document.documentElement.classList.toggle('light');
+  try { localStorage.setItem('ih_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
+  var meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', isLight ? '#eef2f6' : '#070b0f');
+}
+
+var _calcHousehold = 2;
+
+function setCalcHousehold(num) {
+  _calcHousehold = num;
+  document.querySelectorAll('.calc-hh-btn').forEach(function(btn) {
+    var isAct = parseInt(btn.getAttribute('data-hh'), 10) === num;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-pressed', String(isAct));
+  });
+  updateSpeedCalculator();
+}
+
+function toggleCalcActivity(btn) {
+  if (!btn) return;
+  var isAct = btn.classList.toggle('active');
+  btn.setAttribute('aria-pressed', String(isAct));
+  updateSpeedCalculator();
+}
+
+function updateSpeedCalculator() {
+  var activeActs = [];
+  document.querySelectorAll('#calcActivities .calc-chip.active').forEach(function(el) {
+    activeActs.push(el.getAttribute('data-act'));
+  });
+
+  var baseDL = _calcHousehold === 1 ? 25 : _calcHousehold === 2 ? 40 : _calcHousehold === 4 ? 75 : 120;
+  var baseUL = _calcHousehold === 1 ? 5 : _calcHousehold === 2 ? 8 : _calcHousehold === 4 ? 15 : 25;
+  var maxPing = 35;
+
+  if (activeActs.indexOf('stream4k') !== -1) baseDL += (_calcHousehold >= 4 ? 50 : 25);
+  if (activeActs.indexOf('gaming') !== -1) { baseDL += 25; baseUL += 5; maxPing = Math.min(maxPing, 18); }
+  if (activeActs.indexOf('remoteWork') !== -1) { baseDL += 20; baseUL += 10; maxPing = Math.min(maxPing, 25); }
+  if (activeActs.indexOf('cloudBackup') !== -1) { baseDL += 60; baseUL += 20; }
+  if (activeActs.indexOf('liveStream') !== -1) { baseDL += 35; baseUL += 25; maxPing = Math.min(maxPing, 15); }
+  if (activeActs.indexOf('smartHome') !== -1) { baseDL += 15; baseUL += 10; }
+
+  var tiers = [24, 35, 50, 100, 200, 500, 1000];
+  var recDL = 1000;
+  for (var i = 0; i < tiers.length; i++) {
+    if (tiers[i] >= baseDL) { recDL = tiers[i]; break; }
+  }
+  var recUL = Math.max(5, Math.ceil(baseUL / 5) * 5);
+  var techLabel = recDL >= 200 || recUL >= 25 || maxPing <= 15
+    ? '🟢 Önerilen: Eve Kadar Fiber (FTTH)'
+    : recDL >= 100 ? '🟢 Önerilen: Fiber (FTTH) / İyi VDSL2' : '🔵 Önerilen: VDSL2 / Fiber / Kablonet';
+
+  var hhLabel = _calcHousehold === 1 ? '1 kişilik kullanımda' : _calcHousehold === 2 ? '2–3 kişilik hanede' : _calcHousehold === 4 ? '4–5 kişilik hanede' : '6+ kişilik yoğun kullanımda';
+  document.getElementById('calcRecDL').textContent = recDL + ' Mbps';
+  document.getElementById('calcRecSummary').innerHTML = hhLabel + ' seçilen aktivitelerin aynı anda kesintisiz yürütülmesi ve gecikme artışı (bufferbloat) yaşanmaması için en az <b>' + recDL + ' Mbps</b> indirme ve <b>' + recUL + ' Mbps</b> yükleme hızı önerilir.';
+  document.getElementById('calcRecUL').textContent = '↑ Min. ' + recUL + ' Mbps Upload';
+  document.getElementById('calcRecPing').textContent = '⚡ Maks. ' + maxPing + ' ms Ping';
+  document.getElementById('calcRecTech').textContent = techLabel;
+}
+
+(function init() {
+  if (document.documentElement.classList.contains('light')) {
+    var b = document.getElementById('themeBtn'); if (b) b.textContent = '🌙';
+    var m = document.getElementById('themeColorMeta'); if (m) m.setAttribute('content', '#eef2f6');
+  }
+  updateSpeedCalculator();
+})();
+
+window.addEventListener('scroll', function() {
+  var btt = document.getElementById('backToTop');
+  if (btt) btt.classList.toggle('visible', window.pageYOffset > 300);
+});
+</script>
+</body>
+</html>
