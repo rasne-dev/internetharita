@@ -7768,12 +7768,23 @@ function locateUserOnMainMap() {
     if (!maps.main) return;
     const { latitude: lat, longitude: lng, accuracy } = pos.coords;
     const acc = Math.round(accuracy || 0);
+    if (window._myLocAccCircle) { maps.main.removeLayer(window._myLocAccCircle); window._myLocAccCircle = null; }
     if (acc > 2000) {
-      showToast(`Konumunuz hassas belirlenemedi (±${(acc / 1000).toFixed(1)} km, muhtemelen IP tabanlı). Wi-Fi'yi açın veya şehir/ilçe aramasını kullanın.`, 'err');
+      // Kablolu bağlantıda (Wi-Fi taraması yok) tarayıcı yalnızca IP'den tahmin eder (±10-50 km).
+      // Bu tahmin çoğunlukla şehri doğru bulur: noktaya "buradasınız" demeden yaklaşık bölgeyi göster.
+      if (acc > 100000) {
+        showToast('Konumunuz belirlenemedi. Şehir/ilçe aramasını kullanın.', 'err');
+        return;
+      }
+      window._myLocAccCircle = L.circle([lat, lng], { radius: acc, color: '#22d3ee', weight: 1, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(maps.main);
+      maps.main.flyToBounds(window._myLocAccCircle.getBounds(), { animate: true, duration: 1.2 });
+      setTimeout(() => {
+        if (window._myLocAccCircle && maps.main) { maps.main.removeLayer(window._myLocAccCircle); window._myLocAccCircle = null; }
+      }, 15000);
+      showToast(`📍 Yalnızca yaklaşık bölge bulunabildi (±${Math.round(acc / 1000)} km). Kablolu bağlantıda konum IP'den tahmin edilir; kesin konum için ilçenizi arayın.`, 'warn');
       return;
     }
     flyToResult(lat, lng, 'Mevcut Konumum', 'Bulunduğunuz Konum');
-    if (window._myLocAccCircle) { maps.main.removeLayer(window._myLocAccCircle); window._myLocAccCircle = null; }
     if (acc > 50) {
       window._myLocAccCircle = L.circle([lat, lng], { radius: acc, color: '#22d3ee', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(maps.main);
       setTimeout(() => {
