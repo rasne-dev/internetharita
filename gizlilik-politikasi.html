@@ -419,11 +419,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <h2><span>5. Üçüncü Taraf Altyapılar ve Yurt Dışı Veri Aktarımı</span></h2>
     <p>Sitenin kesintisiz, hızlı ve güvenli çalışabilmesi için aşağıdaki teknik hizmet sağlayıcılar kullanılmaktadır:</p>
     <ul>
-      <li><strong>Cloudflare Inc.:</strong> DDoS koruması, SSL/TLS şifreleme, CDN önbellekleme ve Web Worker tabanlı dahili hız testinde test paketlerinin iletimi için.</li>
+      <li><strong>Cloudflare Inc.:</strong> DDoS koruması, SSL/TLS şifreleme, CDN önbellekleme ve Web Worker tabanlı dahili hız testinde test paketlerinin iletimi için. Ayrıca <strong>Cloudflare Web Analytics</strong> ile hangi sayfaların ne sıklıkla ziyaret edildiği gibi toplu ve anonim istatistikler tutulur; bu ölçüm çerez kullanmaz, sizi siteler arasında izlemez ve kimliğinizi belirleyecek bilgi saklamaz.</li>
       <li><strong>Supabase Inc.:</strong> Açık kaynak PostgreSQL veritabanı altyapısı ve anonim pin kayıtlarının saklanması için.</li>
       <li><strong>OpenStreetMap Foundation &amp; CartoDB:</strong> Harita katmanlarının ve coğrafi harita karolarının (tile) sunulması için.</li>
       <li><strong>Google LLC (Google AdSense &amp; OAuth):</strong> Reklam sunumu ve isteğe bağlı Google ile oturum açma servisi için. Google'ın iş ortağı sitelerdeki verileri nasıl kullandığını <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">buradan</a> inceleyebilirsiniz.</li>
-      <li><strong>FingerprintJS (açık kaynak kütüphane):</strong> Tarayıcı parametrelerinden tek yönlü karma (hash) ile anonim bir cihaz kodu üretir. Bu kod; mükerrer bot girişlerini engellemek, hız aşımı/spam denetimi yapmak ve kullanıcının kendi pinlerini yönetebilmesini sağlamak için kullanılır; kimlik veya iletişim bilgisi içermez.</li>
+      <li><strong>FingerprintJS (açık kaynak kütüphane):</strong> Tarayıcı parametrelerinden tek yönlü karma (hash) ile anonim bir cihaz kodu üretir. Bu kod; mükerrer bot girişlerini engellemek, hız aşımı/spam denetimi yapmak ve kullanıcının kendi pinlerini yönetebilmesini sağlamak için kullanılır; kimlik veya iletişim bilgisi içermez. Bu kod herkese açık harita verisinde gösterilmez. Ölçümler, İSS listesi ve site ayarlarında yapılan değişiklikler, kötüye kullanımı tespit edebilmek için bu kod veya (giriş yapılmışsa) hesap kimliğiyle birlikte kayıt altına alınır; bu kayıtları yalnızca moderatörler görebilir.</li>
       <li><strong>jsDelivr CDN &amp; Açık Adres Verisi:</strong> İl, ilçe, mahalle ve sokak seçim listelerinin hızlı sunulması için statik JSON veri paketleri jsDelivr içerik ağı üzerinden doğrudan tarayıcıya iletilir; hiçbir kişisel veri içermez.</li>
       <li><strong>ipwhois.app, ipinfo.io, freeipapi.com:</strong> Formda "İnternet Sağlayıcı" alanını otomatik önermek için tarayıcınız bu servislere istek gönderir. İnternetHarita IP adresinizi sunucularında kaydetmez; yalnızca tespit edilen operatör adı form alanına yazılır.</li>
     </ul>
@@ -539,5 +539,6 @@ if ('serviceWorker' in navigator) {
 
 <button class="back-to-top" id="backToTop" onclick="scrollToTop()" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
 
+<!-- Cloudflare Web Analytics (çerezsiz, kişisel veri tutmaz) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a1b61fc527c24228a4dcde4e6742c525"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
