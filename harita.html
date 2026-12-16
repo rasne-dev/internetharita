@@ -4162,6 +4162,7 @@ CREATE POLICY "Moderatörler ISS yönetir" ON public.iss_list FOR ALL TO authent
       <button class="mod-tab-btn" id="modTabBtn-inbox" onclick="switchModTab('inbox')">📥 Bekleyen İşlemler <span class="mod-tab-count" id="inboxBadge" style="background:var(--warn);color:#000;"></span></button>
       <button class="mod-tab-btn" id="modTabBtn-yorumlar" onclick="switchModTab('yorumlar')">💬 Kullanıcı Yorumları &amp; İstatistik</button>
       <button class="mod-tab-btn" id="modTabBtn-settings" onclick="switchModTab('settings')">⚙️ İSS &amp; Sistem Yönetimi</button>
+      <button class="mod-tab-btn" id="modTabBtn-kayitlar" onclick="switchModTab('kayitlar')">🧾 Kayıtlar</button>
       <!-- Gizli butonlar (eski çağrılar için uyumluluk) -->
       <button id="modTabBtn-sikayetler" type="button" aria-hidden="true" tabindex="-1" style="display:none;" onclick="switchModTab('inbox')"></button>
       <button id="modTabBtn-issManager" type="button" aria-hidden="true" tabindex="-1" style="display:none;" onclick="switchModTab('settings')"></button>
@@ -4335,6 +4336,26 @@ CREATE POLICY "Moderatörler ISS yönetir" ON public.iss_list FOR ALL TO authent
     </div>
 
     <!-- SEKME 4: SİSTEM & İSS YÖNETİMİ -->
+    <!-- SEKME: DEĞİŞİKLİK KAYITLARI (audit_log; veritabanı tetikleyicisiyle tutulur, yalnızca moderatör okur) -->
+    <div id="modTab-kayitlar" style="display:none;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;">
+        <select id="auditFilter" class="petition-input" style="max-width:260px;" onchange="renderAuditLog()" aria-label="Kayıt filtresi">
+          <option value="all">Tüm değişiklikler</option>
+          <option value="nonmod">Moderatör dışındakiler</option>
+          <option value="delete">Yalnızca silmeler</option>
+          <option value="config">İSS listesi ve site ayarları</option>
+        </select>
+        <button type="button" class="btn-sub" onclick="loadAuditLog()">🔄 Yenile</button>
+        <span id="auditInfo" style="font-size:11px;color:var(--text3);"></span>
+      </div>
+      <div class="mod-table-wrap">
+        <table class="mod-table">
+          <thead><tr><th>Zaman</th><th>Kim</th><th>İşlem</th><th>Kayıt</th><th>Değişiklik</th></tr></thead>
+          <tbody id="auditBody"><tr><td colspan="5" class="empty-state">Yükleniyor…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
     <div id="modTab-settings" style="display:none;">
       <!-- İSS Listesi Yönetimi -->
       <div class="mod-section" style="margin-bottom:16px;">
@@ -5391,6 +5412,18 @@ function applyModOverrides(pins, authoritative) {
   } catch(e) { return pins; }
 }
 
+// Gizli sütunlar (browser_fp, ip_hash, client_metadata, mod_notu) ziyaretçilere kapalıdır (sütun yetkisi).
+// Moderatör tam satırı mod_pins(), cihaz sahibi kendi ölçümlerini my_pins() (X-Browser-FP başlığı) ile okur.
+// RPC henüz kurulmamışsa eski sorguya düşer; böylece kod ile veritabanı hangi sırayla güncellenirse güncellensin çalışır.
+async function sbModPins(query) {
+  try { return await sbRest('rpc/mod_pins?' + query); }
+  catch (e) { return await sbRest('pins?select=*&' + query); }
+}
+async function sbMyPins(query) {
+  try { return await sbRest('rpc/my_pins?' + query); }
+  catch (e) { return await sbRest('pins?browser_fp=eq.' + encodeURIComponent(browserFingerprint) + '&deleted_at=is.null&' + query); }
+}
+
 const PUBLIC_PIN_COLUMNS = 'id,lat,lng,il,ilce,mahalle,iss,baglanti_turu,diger_altyapilar,altyapi_sahibi,paket_hizi,paket_hizi_dl,paket_hizi_ul,gercek_dl,gercek_ul,puan,yorum,gorunur,is_quarantine,is_altyapi_yok,speed_test_verified,created_at,deleted_at';
 const getPins = async () => { 
   const [res] = await Promise.all([
@@ -5407,7 +5440,7 @@ const getAllPinsAdmin = async () => {
   const localDeleted = getDeletedPinsLocal();
   await fetchPublicModOverrides();
   try {
-    const res = await sbRest('pins?select=*&order=created_at.desc');
+    const res = await sbModPins('order=created_at.desc');
     if (res && Array.isArray(res) && res.length > 0) {
       adminPinsCache = applyModOverrides(res.filter(p => !p.deleted_at && !localDeleted.has(String(p.id))), true);
       return adminPinsCache;
@@ -5425,7 +5458,9 @@ const getAllPinsAdmin = async () => {
   return applyModOverrides((adminPinsCache || []).filter(p => !p.deleted_at && !localDeleted.has(String(p.id))));
 };
 const getPinById = async id => { 
-  const res = await sbRest(`pins?id=eq.${id}&select=*`); 
+  const res = isModLoggedIn
+    ? await sbModPins(`id=eq.${encodeURIComponent(id)}`)
+    : await sbRest(`pins?id=eq.${encodeURIComponent(id)}&select=${PUBLIC_PIN_COLUMNS}`);
   const list = applyModOverrides((res||[]).filter(p=>!p.deleted_at));
   return list;
 };
@@ -5485,7 +5520,7 @@ async function saveModOverridesToUserMeta(overrides) {
       sbRest('site_config', {
         method: 'POST',
         prefer: 'resolution=merge-duplicates,return=minimal',
-        body: JSON.stringify({ key: 'mod_overrides', value: JSON.stringify(mergedOverrides) })
+        body: JSON.stringify({ key: 'mod_overrides', value: JSON.stringify(mergedOverrides, (k, v) => k === 'browser_fp' ? undefined : v) })
       })
     ]);
   } catch (cfgErr) {
@@ -5909,7 +5944,7 @@ async function delPinOwn(id) {
   let result = null;
 
   try {
-    result = await sbRest(`pins?id=eq.${sId}`, {
+    result = await sbRest(`pins?id=eq.${sId}&select=id`, {
       method: 'PATCH',
       prefer: 'return=representation',
       body: JSON.stringify({ deleted_at: delIso, gorunur: false })
@@ -5926,7 +5961,7 @@ async function delPinOwn(id) {
     const pin = localPins.find(p => String(p.id) === sId);
     if (pin && pin.browser_fp && pin.browser_fp !== browserFingerprint) {
       try {
-        result = await sbRest(`pins?id=eq.${sId}`, {
+        result = await sbRest(`pins?id=eq.${sId}&select=id`, {
           method: 'PATCH',
           prefer: 'return=representation',
           customFp: pin.browser_fp,
@@ -5944,7 +5979,7 @@ async function delPinOwn(id) {
   // 3. Yedek olarak DELETE dene
   if (!success) {
     try {
-      result = await sbRest(`pins?id=eq.${sId}`, { method: 'DELETE', prefer: 'return=representation' });
+      result = await sbRest(`pins?id=eq.${sId}&select=id`, { method: 'DELETE', prefer: 'return=representation' });
       if (Array.isArray(result) && result.length > 0) success = true;
     } catch(e3) {
       console.warn('[internetHarita] delPinOwn DELETE denemesi:', e3);
@@ -6270,7 +6305,7 @@ async function confirmAddIss() {
       active: isTrustedMod,
       sort_order: 99,
       suggested_by_public: !isTrustedMod,
-      suggested_by_fp: isTrustedMod ? null : (browserFingerprint || null)
+      suggested_by_fp: null
     });
 
     // Tüm UI'ları güncelle (Harita filtreleri, Veri ekleme formu, Mod paneli)
@@ -7614,17 +7649,13 @@ async function retryLoadMap() {
   }
 }
 
-// CARTO ücretsiz key. carto.com/basemaps/apikey üzerinden alındı — aylık 5M tile
-// isteğine kadar ücretsiz. Boş bırakılırsa site keysiz OpenStreetMap'e düşer (koyu tema yok).
-const CARTO_API_KEY = 'cb1_3gtw_1_6a857133eb2c83334bf96b05';
+// CARTO temel haritaları anahtar gerektirmez (karolar anahtarsız ve geçersiz anahtarla aynı yanıtı verir).
+// Yüklenemezse katman OpenStreetMap'e düşer (aşağıdaki tileerror).
 function getMapTileUrl() {
   const isLight = document.documentElement.classList.contains('light');
-  if (CARTO_API_KEY) {
-    return (isLight
-      ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png') + '?key=' + CARTO_API_KEY;
-  }
-  return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+  return isLight
+    ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 }
 function applyMapBaseLayers(m) {
   if (!m) return;
@@ -7640,11 +7671,11 @@ function applyMapBaseLayers(m) {
   mainLayer.addTo(m);
   // CARTO Ekim 2026 (martin-20261001-02) güncellemesinde zoom 5-6 seviyesinde Türkiye il sınırlarını kaldırdı.
   // Eski görünümü birebir korumak için zoom 5-6'da z+1 (zoom 7) il sınırlarını (dark_nolabels) ve orijinal etiketleri (dark_only_labels) katmanlıyoruz.
-  if (CARTO_API_KEY && !isLight) {
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=' + CARTO_API_KEY, {
+  if (!isLight) {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
       minZoom: 5, maxZoom: 6, tileSize: 128, zoomOffset: 1, noWrap: true, zIndex: 2
     }).addTo(m);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png?key=' + CARTO_API_KEY, {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
       minZoom: 5, maxZoom: 6, noWrap: true, zIndex: 3
     }).addTo(m);
   }
@@ -7895,7 +7926,7 @@ async function _loadPinsCore() {
     // 3. Moderatör oturumu varsa, moderatörün pinlerini yetkili oturumla çekebilir
     if (isModLoggedIn && browserFingerprint) {
       try {
-        const myRes = await sbRest(`pins?select=*&browser_fp=eq.${encodeURIComponent(browserFingerprint)}&deleted_at=is.null&order=created_at.desc&limit=20`);
+        const myRes = await sbMyPins('order=created_at.desc&limit=20');
         (myRes || []).filter(p => !localDeleted.has(String(p.id))).forEach(p => {
           const idx = all.findIndex(x => String(x.id) === String(p.id));
           if (idx === -1) all.push({ ...p, is_own_pin: true });
@@ -11107,7 +11138,7 @@ async function submitPin() {
   let serverFpPins = [];
   if (navigator.onLine && browserFingerprint) {
     try {
-      const fpRows = await sbRest(`pins?browser_fp=eq.${encodeURIComponent(browserFingerprint)}&deleted_at=is.null&select=id,lat,lng,il,ilce,mahalle,iss,baglanti_turu,created_at&order=created_at.desc&limit=10`);
+      const fpRows = await sbMyPins('select=id,lat,lng,il,ilce,mahalle,iss,baglanti_turu,created_at&order=created_at.desc&limit=10');
       if (Array.isArray(fpRows)) serverFpPins = fpRows;
     } catch(e) {}
   }
@@ -12068,7 +12099,7 @@ function switchModTab(tab) {
   if (tab === 'sikayetler') tab = 'inbox';
   if (tab === 'issManager' || tab === 'statEdit') tab = 'settings';
 
-  const TABS = ['inbox', 'tumPinler', 'yorumlar', 'settings'];
+  const TABS = ['inbox', 'tumPinler', 'yorumlar', 'settings', 'kayitlar'];
   TABS.forEach(t => {
     const el = document.getElementById('modTab-' + t);
     const btn = document.getElementById('modTabBtn-' + t);
@@ -12079,7 +12110,68 @@ function switchModTab(tab) {
   if (tab === 'tumPinler') loadAdminTable();
   if (tab === 'yorumlar') renderModYorumTab();
   if (tab === 'settings') { loadIssManager(); loadSpeedRankEditor(''); }
+  if (tab === 'kayitlar') loadAuditLog();
 }
+
+/* ===== DEĞİŞİKLİK KAYITLARI (audit_log) ===== */
+let auditLogCache = [];
+async function loadAuditLog() {
+  const body = document.getElementById('auditBody');
+  if (!body) return;
+  body.innerHTML = '<tr><td colspan="5" class="empty-state">Yükleniyor…</td></tr>';
+  try {
+    auditLogCache = await sbRest('audit_log?select=*&order=zaman.desc&limit=300') || [];
+    renderAuditLog();
+  } catch (e) {
+    const missing = /audit_log|PGRST20|42P01/.test(String(e && e.message));
+    body.innerHTML = '<tr><td colspan="5" class="empty-state">' +
+      (missing ? 'Kayıt sistemi henüz kurulmamış.' : '⚠️ Kayıtlar yüklenemedi. Moderatör olarak giriş yaptığınızdan emin olun.') + '</td></tr>';
+    const info = document.getElementById('auditInfo'); if (info) info.textContent = '';
+  }
+}
+
+function renderAuditLog() {
+  const body = document.getElementById('auditBody');
+  if (!body) return;
+  const f = (document.getElementById('auditFilter') || {}).value || 'all';
+  const rows = auditLogCache.filter(r =>
+    f === 'nonmod' ? !r.is_mod :
+    f === 'delete' ? (r.islem === 'DELETE' || !!(r.degisen && Array.isArray(r.degisen.deleted_at) && r.degisen.deleted_at[1])) :
+    f === 'config' ? (r.tablo === 'iss_list' || r.tablo === 'site_config' || r.tablo === 'moderators') : true);
+  const info = document.getElementById('auditInfo');
+  if (info) info.textContent = rows.length + ' kayıt' + (auditLogCache.length >= 300 ? ' (son 300 değişiklik)' : '');
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="5" class="empty-state">Gösterilecek kayıt yok.</td></tr>'; return; }
+  const TABLO = { pins: 'Ölçüm', iss_list: 'İSS', site_config: 'Site ayarı', raporlar: 'Rapor', moderators: 'Moderatör listesi' };
+  const ISLEM = { INSERT: '➕ Ekleme', UPDATE: '✏️ Güncelleme', DELETE: '🗑️ Silme' };
+  const short = v => { const t = v === null || v === undefined ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v)); return t.length > 40 ? t.slice(0, 40) + '…' : t; };
+  const mono = t => '<br><span style="font-family:var(--font-mono);font-size:10px;color:var(--text3);">' + escHtml(t) + '</span>';
+  body.innerHTML = rows.map(r => {
+    const who = r.is_mod ? '<span style="color:var(--success);font-weight:700;">🛡️ Moderatör</span>'
+      : r.kullanici ? '<span style="color:var(--warn);font-weight:700;">👤 Giriş yapmış kullanıcı</span>' + mono(String(r.kullanici).slice(0, 8))
+      : r.rol === 'anon' ? '🌐 Ziyaretçi' + (r.fp ? mono(String(r.fp).slice(0, 10)) : '')
+      : '⚙️ Sistem';
+    let change = '';
+    if (r.degisen && typeof r.degisen === 'object') {
+      change = Object.keys(r.degisen).slice(0, 6).map(k => {
+        const v = r.degisen[k];
+        return r.islem === 'UPDATE' && Array.isArray(v)
+          ? '<b>' + escHtml(k) + '</b>: ' + escHtml(short(v[0])) + ' → ' + escHtml(short(v[1]))
+          : '<b>' + escHtml(k) + '</b>: ' + escHtml(short(v));
+      }).join('<br>');
+    }
+    const when = new Date(r.zaman).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const flag = !r.is_mod && r.islem !== 'INSERT';
+    return '<tr' + (flag ? ' style="background:rgba(245,158,11,0.08);"' : '') + '>' +
+      '<td style="white-space:nowrap;">' + escHtml(when) + '</td>' +
+      '<td>' + who + '</td>' +
+      '<td style="white-space:nowrap;">' + (ISLEM[r.islem] || escHtml(r.islem)) + '<br><span style="font-size:10px;color:var(--text3);">' + escHtml(TABLO[r.tablo] || r.tablo) + '</span></td>' +
+      '<td style="font-family:var(--font-mono);font-size:10px;">' + escHtml(String(r.kayit_id || '—').slice(0, 12)) + '</td>' +
+      '<td style="font-size:10.5px;line-height:1.5;max-width:340px;word-break:break-word;">' + (change || '—') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+window.loadAuditLog = loadAuditLog;
+window.renderAuditLog = renderAuditLog;
 
 async function loadInboxData() {
   try {
@@ -12667,7 +12759,7 @@ function updateModStatsSummary(pins, raporlar) {
 }
 
 async function refreshModData() {
-  const TABS = ['inbox', 'tumPinler', 'yorumlar', 'settings'];
+  const TABS = ['inbox', 'tumPinler', 'yorumlar', 'settings', 'kayitlar'];
   const activeTab = TABS.find(t => { const el = document.getElementById('modTab-'+t); return el && el.style.display !== 'none'; }) || 'inbox';
   switchModTab(activeTab);
   try {
@@ -13830,7 +13922,7 @@ async function loadStatEditTable(search) {
   try {
     let pins = adminPinsCache && adminPinsCache.length ? adminPinsCache : [];
     if (!pins.length) {
-      pins = await sbRest('pins?select=*&order=created_at.desc&limit=200') || [];
+      pins = await sbModPins('order=created_at.desc&limit=200') || [];
       pins = pins.filter(p => !p.deleted_at);
     }
     if (search) {
