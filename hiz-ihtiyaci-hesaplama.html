@@ -299,6 +299,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 <button type="button" class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
 
+<script src="/tools.js"></script>
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
@@ -307,60 +308,6 @@ function toggleTheme() {
   if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#eef2f6' : '#070b0f');
-}
-
-var _calcHousehold = 2;
-
-function setCalcHousehold(num) {
-  _calcHousehold = num;
-  document.querySelectorAll('.calc-hh-btn').forEach(function(btn) {
-    var isAct = parseInt(btn.getAttribute('data-hh'), 10) === num;
-    btn.classList.toggle('active', isAct);
-    btn.setAttribute('aria-pressed', String(isAct));
-  });
-  updateSpeedCalculator();
-}
-
-function toggleCalcActivity(btn) {
-  if (!btn) return;
-  var isAct = btn.classList.toggle('active');
-  btn.setAttribute('aria-pressed', String(isAct));
-  updateSpeedCalculator();
-}
-
-function updateSpeedCalculator() {
-  var activeActs = [];
-  document.querySelectorAll('#calcActivities .calc-chip.active').forEach(function(el) {
-    activeActs.push(el.getAttribute('data-act'));
-  });
-
-  var baseDL = _calcHousehold === 1 ? 25 : _calcHousehold === 2 ? 40 : _calcHousehold === 4 ? 75 : 120;
-  var baseUL = _calcHousehold === 1 ? 5 : _calcHousehold === 2 ? 8 : _calcHousehold === 4 ? 15 : 25;
-  var maxPing = 35;
-
-  if (activeActs.indexOf('stream4k') !== -1) baseDL += (_calcHousehold >= 4 ? 50 : 25);
-  if (activeActs.indexOf('gaming') !== -1) { baseDL += 25; baseUL += 5; maxPing = Math.min(maxPing, 18); }
-  if (activeActs.indexOf('remoteWork') !== -1) { baseDL += 20; baseUL += 10; maxPing = Math.min(maxPing, 25); }
-  if (activeActs.indexOf('cloudBackup') !== -1) { baseDL += 60; baseUL += 20; }
-  if (activeActs.indexOf('liveStream') !== -1) { baseDL += 35; baseUL += 25; maxPing = Math.min(maxPing, 15); }
-  if (activeActs.indexOf('smartHome') !== -1) { baseDL += 15; baseUL += 10; }
-
-  var tiers = [24, 35, 50, 100, 200, 500, 1000];
-  var recDL = 1000;
-  for (var i = 0; i < tiers.length; i++) {
-    if (tiers[i] >= baseDL) { recDL = tiers[i]; break; }
-  }
-  var recUL = Math.max(5, Math.ceil(baseUL / 5) * 5);
-  var techLabel = recDL >= 200 || recUL >= 25 || maxPing <= 15
-    ? '🟢 Önerilen: Eve Kadar Fiber (FTTH)'
-    : recDL >= 100 ? '🟢 Önerilen: Fiber (FTTH) / İyi VDSL2' : '🔵 Önerilen: VDSL2 / Fiber / Kablonet';
-
-  var hhLabel = _calcHousehold === 1 ? '1 kişilik kullanımda' : _calcHousehold === 2 ? '2–3 kişilik hanede' : _calcHousehold === 4 ? '4–5 kişilik hanede' : '6+ kişilik yoğun kullanımda';
-  document.getElementById('calcRecDL').textContent = recDL + ' Mbps';
-  document.getElementById('calcRecSummary').innerHTML = hhLabel + ' seçilen aktivitelerin aynı anda kesintisiz yürütülmesi ve gecikme artışı (bufferbloat) yaşanmaması için en az <b>' + recDL + ' Mbps</b> indirme ve <b>' + recUL + ' Mbps</b> yükleme hızı önerilir.';
-  document.getElementById('calcRecUL').textContent = '↑ Min. ' + recUL + ' Mbps Upload';
-  document.getElementById('calcRecPing').textContent = '⚡ Maks. ' + maxPing + ' ms Ping';
-  document.getElementById('calcRecTech').textContent = techLabel;
 }
 
 (function init() {

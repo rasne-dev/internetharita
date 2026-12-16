@@ -314,8 +314,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
             <input type="text" id="thhAdSoyad" class="petition-input" placeholder="Örn: Ahmet Yılmaz" oninput="updateThhPetition()">
           </div>
           <div>
-            <label for="thhTc" style="display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:4px;">T.C. Kimlik No</label>
-            <input type="text" id="thhTc" class="petition-input" placeholder="Örn: 12345678901" maxlength="11" oninput="updateThhPetition()">
+            <label for="thhTc" style="display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:4px;">T.C. Kimlik No <span style="font-weight:500;color:var(--text3);">(isteğe bağlı)</span></label>
+            <input type="text" id="thhTc" class="petition-input" placeholder="Boş bırakabilirsiniz" maxlength="11" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'');updateThhPetition()">
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -401,6 +401,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 <button type="button" class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
 
+<script src="/tools.js"></script>
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
@@ -409,148 +410,6 @@ function toggleTheme() {
   if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#eef2f6' : '#070b0f');
-}
-
-function onTaahhutChange() {
-  var len = parseInt(document.getElementById('calcCommitmentLength').value, 10);
-  var usedInput = document.getElementById('calcUsedMonths');
-  if (usedInput) {
-    usedInput.max = len;
-    if (parseInt(usedInput.value, 10) > len) usedInput.value = len;
-  }
-}
-
-function calculateCaymaBedeli() {
-  var totalMonths = parseInt(document.getElementById('calcCommitmentLength').value, 10);
-  var usedMonths = parseInt(document.getElementById('calcUsedMonths').value, 10) || 0;
-  var paidPrice = parseFloat(document.getElementById('calcPaidPrice').value) || 0;
-  var normalPrice = parseFloat(document.getElementById('calcNormalPrice').value) || 0;
-  var deviceFee = parseFloat(document.getElementById('calcDeviceFee').value) || 0;
-  var resBox = document.getElementById('caymaResultBox');
-  if (!resBox) return;
-
-  if (usedMonths < 1 || usedMonths > totalMonths) {
-    resBox.style.display = 'block';
-    resBox.innerHTML = '<span style="color:var(--danger);font-weight:600;">⚠️ Lütfen kullanılan ay sayısını 1 ile ' + totalMonths + ' arasında girin.</span>';
-    return;
-  }
-  if (paidPrice <= 0 || normalPrice <= 0) {
-    resBox.style.display = 'block';
-    resBox.innerHTML = '<span style="color:var(--danger);font-weight:600;">⚠️ Lütfen ödediğiniz fatura tutarını ve taahhütsüz liste fiyatını girin.</span>';
-    return;
-  }
-  if (paidPrice > normalPrice) {
-    resBox.style.display = 'block';
-    resBox.innerHTML = '<span style="color:var(--warn);font-weight:600;">⚠️ İndirimli fatura tutarı (' + paidPrice.toLocaleString('tr-TR') + ' TL), liste fiyatından (' + normalPrice.toLocaleString('tr-TR') + ' TL) yüksek olamaz.</span>';
-    return;
-  }
-
-  deviceFee = Math.max(0, deviceFee);
-  var remainingMonths = totalMonths - usedMonths;
-  var monthlyDiscount = Math.max(0, normalPrice - paidPrice);
-  var totalBenefit = (usedMonths * monthlyDiscount) + deviceFee;
-  var totalRemaining = remainingMonths * paidPrice;
-  var legalMaxFee = Math.min(totalBenefit, totalRemaining);
-  var advantageRule = (totalBenefit < totalRemaining) ? 'Yararlanılan İndirimler Toplamı' : 'Kalan Faturalar Toplamı';
-
-  var alert12 = '';
-  if (totalMonths > 12 && usedMonths >= 12) {
-    alert12 =
-      '<div style="margin-top:14px;padding:12px 14px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:8px;font-size:12.5px;line-height:1.6;">' +
-      '<strong style="color:var(--success);">🛡️ 12 Ayı Aşan Taahhüt Hakkınız (6502 SK. Md. 52/4):</strong> ' +
-      'Sözleşmeniz 1 yıldan uzun ve <strong>' + usedMonths + '. ayı</strong> doldurmuş durumdasınız. Kanun gereği cezai şart ödemeksizin fesih hakkınız bulunmaktadır; operatör cayma bedeli yansıtırsa aşağıdaki TÜBİS dilekçesiyle itiraz edebilirsiniz.</div>';
-  }
-
-  resBox.style.display = 'block';
-  resBox.innerHTML =
-    '<div style="font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
-      '<span>Yasal Hesaplama Özeti</span>' +
-      '<span class="badge" style="background:rgba(34,197,94,0.15);color:var(--success);border:1px solid rgba(34,197,94,0.3);padding:4px 10px;">Yasal Üst Tavan: ' + legalMaxFee.toLocaleString('tr-TR') + ' TL</span>' +
-    '</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px;">' +
-      '<div style="background:var(--surface);padding:12px;border-radius:8px;border:1px solid ' + (totalBenefit === legalMaxFee ? 'var(--accent)' : 'var(--border)') + ';">' +
-        '<div style="font-size:11px;color:var(--text3);font-weight:700;">1. SEÇENEK: YARARLANILAN İNDİRİMLER</div>' +
-        '<div style="font-size:18px;font-weight:800;color:' + (totalBenefit === legalMaxFee ? 'var(--accent)' : 'var(--text2)') + ';margin:4px 0;">' + totalBenefit.toLocaleString('tr-TR') + ' TL</div>' +
-        '<div style="font-size:11.5px;color:var(--text2);">' + usedMonths + ' ay × ' + monthlyDiscount + ' TL indirim' + (deviceFee > 0 ? ' + ' + deviceFee + ' TL cihaz/kurulum' : '') + '</div>' +
-      '</div>' +
-      '<div style="background:var(--surface);padding:12px;border-radius:8px;border:1px solid ' + (totalRemaining === legalMaxFee ? 'var(--accent)' : 'var(--border)') + ';">' +
-        '<div style="font-size:11px;color:var(--text3);font-weight:700;">2. SEÇENEK: KALAN AYLARIN FATURALARI</div>' +
-        '<div style="font-size:18px;font-weight:800;color:' + (totalRemaining === legalMaxFee ? 'var(--accent)' : 'var(--text2)') + ';margin:4px 0;">' + totalRemaining.toLocaleString('tr-TR') + ' TL</div>' +
-        '<div style="font-size:11.5px;color:var(--text2);">' + remainingMonths + ' ay × ' + paidPrice + ' TL aylık fatura</div>' +
-      '</div>' +
-    '</div>' +
-    '<div style="font-size:12.5px;color:var(--text2);background:var(--surface);padding:12px;border-radius:8px;border:1px solid var(--border);">' +
-      '📌 <strong>Sonuç:</strong> Yönetmelik Md. 22 gereği talep edilebilecek yasal azami tutar <strong>' + legalMaxFee.toLocaleString('tr-TR') + ' TL</strong> (' + advantageRule + ') tutarıdır.' +
-    '</div>' + alert12;
-}
-
-function updateThhPetition() {
-  var preview = document.getElementById('thhPetitionPreview');
-  if (!preview) return;
-  var heyet = (document.getElementById('thhHeyet').value || '[İLÇE ADI] KAYMAKAMLIĞI').trim().toUpperCase();
-  var op = (document.getElementById('thhOperator').value || 'İnternet Servis Sağlayıcı').trim();
-  var adSoyad = (document.getElementById('thhAdSoyad').value || '[ADINIZ SOYADINIZ]').trim();
-  var tc = (document.getElementById('thhTc').value || '[TC KİMLİK NO]').trim();
-  var aboneNo = (document.getElementById('thhAboneNo').value || '[ABONE / HİZMET NO]').trim();
-  var tutar = (document.getElementById('thhTutar').value || '[YANSITILAN TUTAR]').trim();
-  var gerekce = document.getElementById('thhGerekce').value || '1_yil';
-  var today = new Date().toLocaleDateString('tr-TR');
-
-  var gerekceMetni = gerekce === '1_yil'
-    ? '3. 6502 sayılı Tüketicinin Korunması Hakkında Kanun\'un 52/4 maddesi gereği 1 yıldan uzun belirli süreli abonelik sözleşmesini cezai şart ödemeksizin feshetme hakkım bulunmaktadır.\n4. 12 ayı aşan sözleşmemde "indirim geri alımı" adı altında talep edilen bedel kanuna aykırı cezai şart niteliğindedir.'
-    : gerekce === 'lehe_tutar'
-      ? '3. Abonelik Sözleşmeleri Yönetmeliği\'nin 22. maddesi uyarınca fesih halinde tüketici lehine olan en düşük tutar esas alınmak zorundadır.\n4. Şikayet edilen işletmeci yasal üst tavana aykırı olarak fahiş cayma bedeli fatura etmiştir.'
-      : '3. Aboneliğim süresince taahhüt edilen hız ve kesintisiz hizmet sağlanamamış, arıza kayıtlarına rağmen ayıplı hizmet giderilmemiştir.\n4. 6502 sayılı Kanun\'un 13 ve 15. maddeleri gereğince haklı fesih nedeniyle cayma bedeli talep edilemez.';
-
-  preview.textContent =
-    'TARİH: ' + today + '\n\n' +
-    'T.C.\n' + heyet + ' TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞI\'NA\n\n' +
-    'ŞİKAYET EDEN     : ' + adSoyad + ' (T.C. No: ' + tc + ')\n' +
-    'ABONE / HİZMET NO: ' + aboneNo + '\n' +
-    'ŞİKAYET EDİLEN   : ' + op + '\n\n' +
-    'KONU: Haksız olarak yansıtılan ' + tutar + ' TL tutarındaki cayma bedelinin İPTALİ (ödenmişse İADESİ) talebidir.\n\n' +
-    'AÇIKLAMALAR:\n' +
-    '1. Şikayet edilen işletmeci ile akdettiğim internet aboneliğimi feshetmiş bulunmaktayım.\n' +
-    '2. Fesih sonrasında tarafıma hukuka aykırı biçimde ' + tutar + ' TL cayma bedeli fatura edilmiştir.\n' +
-    gerekceMetni + '\n\n' +
-    'NETİCE VE TALEP: Haksız ' + tutar + ' TL tutarındaki cayma bedelinin iptaline (ödenmişse iadesine) karar verilmesini arz ederim.\n\n' +
-    'Şikayet Eden: ' + adSoyad + '\nİmza: ....................';
-}
-
-function copyThhDilekce(btn) {
-  var preview = document.getElementById('thhPetitionPreview');
-  if (!preview) return;
-  if (!preview.textContent) updateThhPetition();
-  var text = preview.textContent;
-  function markCopied() {
-    if (!btn) return;
-    if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
-    if (btn._copyTimer) clearTimeout(btn._copyTimer);
-    btn.textContent = 'Kopyalandı! ✓';
-    btn._copyTimer = setTimeout(function() { btn.textContent = btn.dataset.origText; btn._copyTimer = null; }, 2000);
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(markCopied).catch(function() { fallbackCopy(text, markCopied); });
-  } else { fallbackCopy(text, markCopied); }
-}
-
-function fallbackCopy(val, cb) {
-  var ta = document.createElement('textarea');
-  ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); if (cb) cb(); } catch (e) {}
-  document.body.removeChild(ta);
-}
-
-function printThhDilekce() {
-  var preview = document.getElementById('thhPetitionPreview');
-  if (!preview) return;
-  if (!preview.textContent) updateThhPetition();
-  var win = window.open('', '_blank', 'width=800,height=900');
-  if (!win) return;
-  var safe = (preview.textContent || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  win.document.write('<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>TÜBİS İtiraz Dilekçesi</title><style>body{font-family:"Times New Roman",serif;padding:40px 50px;color:#000;line-height:1.65;font-size:11.5pt;}pre{white-space:pre-wrap;font-family:inherit;margin:0;}</style></head><body><pre>' + safe + '</pre><script>window.onload=function(){window.print();};<\/script></body></html>');
-  win.document.close();
 }
 
 (function init() {

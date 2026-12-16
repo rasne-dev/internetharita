@@ -252,12 +252,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
             <td style="color:var(--danger);font-weight:700;">&lt; 6 dB (Sık kopma)</td>
             <td style="color:var(--warn);font-weight:700;">6 – 10 dB</td>
             <td style="color:var(--success);font-weight:700;">10.1 – 15 dB</td>
-            <td style="color:var(--accent);font-weight:700;">16+ dB</td>
+            <td style="color:var(--accent);font-weight:700;">15.1+ dB</td>
           </tr>
           <tr>
             <td><strong>Hat Zayıflaması (dB)</strong></td>
-            <td style="color:var(--danger);font-weight:700;">30+ dB (Uzak / Ekli hat)</td>
-            <td style="color:var(--warn);font-weight:700;">15 – 30 dB</td>
+            <td style="color:var(--danger);font-weight:700;">30.1+ dB (Uzak / Ekli hat)</td>
+            <td style="color:var(--warn);font-weight:700;">14.1 – 30 dB</td>
             <td style="color:var(--success);font-weight:700;">9 – 14 dB</td>
             <td style="color:var(--accent);font-weight:700;">&lt; 9 dB (Yakın dolap)</td>
           </tr>
@@ -320,6 +320,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 <button type="button" class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
 
+<script src="/tools.js"></script>
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
@@ -328,48 +329,6 @@ function toggleTheme() {
   if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#eef2f6' : '#070b0f');
-}
-
-function analyzeVdslLine() {
-  var snr = parseFloat(document.getElementById('inputSnr').value);
-  var att = parseFloat(document.getElementById('inputAtt').value);
-  var speed = parseFloat(document.getElementById('inputSpeed').value) || 0;
-  var resBox = document.getElementById('vdslAnalysisResult');
-  if (!resBox) return;
-
-  if (isNaN(snr) || isNaN(att) || snr < 0 || att < 0) {
-    resBox.style.display = 'block';
-    resBox.innerHTML = '<span style="color:var(--danger);font-weight:600;">⚠️ Lütfen 0 veya daha büyük geçerli bir SNR ve Hat Zayıflaması değeri girin.</span>';
-    return;
-  }
-
-  var estMeters = Math.max(30, Math.round((att / 13.8) * 1000));
-  var snrStatus = '', snrColor = '';
-  if (snr < 6) { snrStatus = 'Kritik Riskli (Sık kopma yaşanır)'; snrColor = 'var(--danger)'; }
-  else if (snr <= 10) { snrStatus = 'Sınırda (Yoğun saatlerde hassas)'; snrColor = 'var(--warn)'; }
-  else if (snr <= 15) { snrStatus = 'İyi & Stabil (Sağlıklı VDSL sinyali)'; snrColor = 'var(--success)'; }
-  else { snrStatus = 'Mükemmel (Çok yüksek sinyal payı)'; snrColor = 'var(--accent)'; }
-
-  var maxRecSpeed = att > 30 ? 24 : att > 20 ? 35 : att > 14 ? 50 : att > 9 ? 75 : 100;
-  var speedNote = '';
-  if (speed > 0) {
-    if (speed > maxRecSpeed) {
-      speedNote = '<div style="margin-top:10px;padding:10px 12px;background:rgba(239,68,68,0.1);border-left:3px solid var(--danger);border-radius:6px;font-size:12.5px;">' +
-        '<strong style="color:var(--danger);">⚠️ Aşırı Hız Uyarısı:</strong> Tanımlı hızınız (' + speed + ' Mbps), zayıflamaya göre önerilen kararlı sınırın (' + maxRecSpeed + ' Mbps) üzerinde. Profili ' + maxRecSpeed + ' Mbps\'ye sabitlemek kopmaları kesebilir.</div>';
-    } else {
-      speedNote = '<div style="margin-top:10px;padding:10px 12px;background:rgba(34,197,94,0.1);border-left:3px solid var(--success);border-radius:6px;font-size:12.5px;">' +
-        '<strong style="color:var(--success);">✅ Hız Uyumu:</strong> Tanımlı hızınız (' + speed + ' Mbps) hattınızın fiziksel kapasitesiyle uyumlu.</div>';
-    }
-  }
-
-  resBox.style.display = 'block';
-  resBox.innerHTML =
-    '<div style="font-size:14px;font-weight:700;margin-bottom:10px;">🔬 Hat Değerlendirme Raporu</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:12.5px;">' +
-      '<div style="background:var(--surface);padding:10px 12px;border-radius:8px;border:1px solid var(--border);"><div style="font-size:11px;color:var(--text3);font-weight:700;">SNR MARGIN DURUMU</div><div style="font-weight:700;color:' + snrColor + ';margin-top:3px;">' + snr + ' dB — ' + snrStatus + '</div></div>' +
-      '<div style="background:var(--surface);padding:10px 12px;border-radius:8px;border:1px solid var(--border);"><div style="font-size:11px;color:var(--text3);font-weight:700;">TAHMİNİ SAHA DOLABI MESAFESİ</div><div style="font-weight:700;color:var(--accent);margin-top:3px;">~' + estMeters + ' Metre (' + att + ' dB)</div></div>' +
-      '<div style="background:var(--surface);padding:10px 12px;border-radius:8px;border:1px solid var(--border);"><div style="font-size:11px;color:var(--text3);font-weight:700;">ÖNERİLEN STABİL HIZ SINIRI</div><div style="font-weight:700;margin-top:3px;">Maks. ' + maxRecSpeed + ' Mbps</div></div>' +
-    '</div>' + speedNote;
 }
 
 (function init() {

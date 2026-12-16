@@ -1,4 +1,4 @@
-const CACHE = 'iharita-v142';
+const CACHE = 'iharita-v143';
 const ASSETS = [
   '/',
   '/index.html',
@@ -17,6 +17,7 @@ const ASSETS = [
   '/logo.svg',
   '/manifest.json',
   '/speedtest.js',
+  '/tools.js',
   '/consent.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',

@@ -320,6 +320,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 <button type="button" class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı Çık" aria-label="Yukarı Çık">↑</button>
 
+<script src="/tools.js"></script>
 <script>
 function toggleTheme() {
   var isLight = document.documentElement.classList.toggle('light');
@@ -328,75 +329,6 @@ function toggleTheme() {
   if (btn) btn.textContent = isLight ? '🌙' : '☀️';
   var meta = document.getElementById('themeColorMeta');
   if (meta) meta.setAttribute('content', isLight ? '#eef2f6' : '#070b0f');
-}
-
-function updateFiberPetition() {
-  var preview = document.getElementById('petitionPreviewText');
-  if (!preview) return;
-  var kurum = (document.getElementById('petKurum').value || 'Türk Telekomünikasyon A.Ş. İl / Bölge Müdürlüğü').trim();
-  var il = (document.getElementById('petIl').value || '[İL ADI]').trim();
-  var ilce = (document.getElementById('petIlce').value || '[İLÇE ADI]').trim();
-  var mah = (document.getElementById('petMahalle').value || '[MAHALLE ADI]').trim();
-  var sokak = (document.getElementById('petSokak').value || '[CADDE / SOKAK VE BİNA NO]').trim();
-  var bina = (document.getElementById('petBinaAdi').value || '[APARTMAN / SİTE ADI]').trim();
-  var mevcut = (document.getElementById('petMevcut').value || 'eski bakır VDSL/ADSL altyapısı').trim();
-  var today = new Date().toLocaleDateString('tr-TR');
-
-  preview.textContent =
-    'T.C.\n' + kurum.toUpperCase() + 'NE\n(' + il.toUpperCase() + ' / ' + ilce.toUpperCase() + ')\n\n' +
-    'KONU: ' + mah + ' ' + sokak + ' (' + bina + ') Adresi İçin Fiber İnternet (FTTH) Altyapı Dönüşüm ve Yatırım Talebi\n' +
-    'TARİH: ' + today + '\n\n' +
-    'Sayın Yetkili,\n\n' +
-    il + ' ili, ' + ilce + ' ilçesi, ' + mah + ', ' + sokak + ' adresinde bulunan ' + bina + ' sakinleri ve malikleri olarak; binamızda yaşanan ' + mevcut + ' nedeniyle uzaktan çalışma, çevrimiçi eğitim ve günlük yüksek hızlı internet ihtiyaçlarımızı karşılamakta mağduriyet yaşamaktayız.\n\n' +
-    'Çevre sokaklarda fiber internet altyapısı bulunmasına karşın binamızda eve kadar fiber (FTTH / GPON) sonlandırma kutusu yer almamaktadır. Bina sakinleri olarak fiber internet aboneliğine geçiş yapmaya hazır olduğumuzu ve bina içi kablo/montaj işlemlerine tam muvafakat verdiğimizi beyan ederiz.\n\n' +
-    'Adresimizin fiber optik altyapı yatırım planına dahil edilerek binamıza fiber internet tesis edilmesi hususunda gereğini arz ederiz.\n\n' +
-    'Saygılarımızla,\n' + bina + ' Sakinleri / Yönetimi\n\n' +
-    'ADRES: ' + mah + ' ' + sokak + ' ' + bina + ' ' + ilce + ' / ' + il + '\n' +
-    'EKLER: Bina Sakinleri İmza Çizelgesi';
-}
-
-function copyFiberPetition(btn) {
-  var preview = document.getElementById('petitionPreviewText');
-  if (!preview) return;
-  if (!preview.textContent) updateFiberPetition();
-  var text = preview.textContent;
-  function markCopied() {
-    if (!btn) return;
-    if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
-    if (btn._copyTimer) clearTimeout(btn._copyTimer);
-    btn.textContent = 'Kopyalandı! ✓';
-    btn._copyTimer = setTimeout(function() { btn.textContent = btn.dataset.origText; btn._copyTimer = null; }, 2000);
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(markCopied).catch(function() { fallbackCopy(text, markCopied); });
-  } else { fallbackCopy(text, markCopied); }
-}
-
-function fallbackCopy(val, cb) {
-  var ta = document.createElement('textarea');
-  ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); if (cb) cb(); } catch (e) {}
-  document.body.removeChild(ta);
-}
-
-function printFiberPetition() {
-  var preview = document.getElementById('petitionPreviewText');
-  if (!preview) return;
-  if (!preview.textContent) updateFiberPetition();
-  var win = window.open('', '_blank', 'width=800,height=900');
-  if (!win) return;
-  var safe = (preview.textContent || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  win.document.write(
-    '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Fiber Altyapı Talep Dilekçesi</title>' +
-    '<style>body{font-family:"Times New Roman",serif;padding:40px 50px;color:#000;line-height:1.65;font-size:12pt;}pre{white-space:pre-wrap;font-family:inherit;margin:0;}table{width:100%;border-collapse:collapse;margin-top:24px;font-size:10.5pt;}th,td{border:1px solid #333;padding:8px;text-align:left;}</style></head><body>' +
-    '<pre>' + safe + '</pre>' +
-    '<table><thead><tr><th>Daire No</th><th>Ad Soyad</th><th>Telefon</th><th>İmza</th></tr></thead><tbody>' +
-    '<tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr>' +
-    '<tr><td>5</td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td></tr><tr><td>8</td><td></td><td></td><td></td></tr>' +
-    '</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>'
-  );
-  win.document.close();
 }
 
 (function init() {
