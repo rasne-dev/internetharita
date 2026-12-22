@@ -1434,7 +1434,7 @@ html.light .sr-ping { background:#f5f7fa; }
 .fiu{position:relative;} .fiu input{ width:100%;padding:9px 44px 9px 12px; background:var(--surface2);border:1px solid var(--border); color:var(--text);border-radius:7px;font-size:12px; outline:none;} .fiu input:focus{border-color:var(--accent);} .fiu-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text3);font-family:var(--font-mono);pointer-events:none;}
 .speed-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .score-row{display:flex;gap:4px;flex-wrap:wrap;}
 .sbtn{ flex:1;min-width:28px;min-height:38px;padding:8px 2px;border-radius:5px; border:1px solid var(--border);background:var(--surface2); color:var(--text3);font-size:12px;font-weight:700;font-family:var(--font-mono); cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center; } .sbtn.sel{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
-.cbtns{display:flex;gap:6px;} .cbtn{ flex:1;padding:8px;border-radius:6px; border:1px solid var(--border);background:var(--surface2); color:var(--text3);font-size:11px;font-weight:700;font-family:var(--font-mono); cursor:pointer;text-align:center; } .cbtn.fiber.sel{background:rgba(147,51,234,.12);border-color:#9333ea;color:#9333ea;} .cbtn.vdsl.sel{background:rgba(6,182,212,.12);border-color:#06b6d4;color:#06b6d4;} .cbtn.adsl.sel{background:rgba(229,57,53,.12);border-color:var(--s5);color:var(--s5);} .cbtn.docsis.sel{background:rgba(59,130,246,.12);border-color:#3b82f6;color:#3b82f6;} .cbtn.docsis:disabled,.fs:disabled{opacity:.55;cursor:not-allowed;}
+.cbtns{display:flex;gap:6px;} .cbtn{ flex:1;padding:8px;border-radius:6px; border:1px solid var(--border);background:var(--surface2); color:var(--text3);font-size:11px;font-weight:700;font-family:var(--font-mono); cursor:pointer;text-align:center; } .cbtn.fiber.sel{background:rgba(147,51,234,.12);border-color:#9333ea;color:#9333ea;} .cbtn.vdsl.sel{background:rgba(6,182,212,.12);border-color:#06b6d4;color:#06b6d4;} .cbtn.adsl.sel{background:rgba(229,57,53,.12);border-color:var(--s5);color:var(--s5);} .cbtn.docsis.sel{background:rgba(59,130,246,.12);border-color:#3b82f6;color:#3b82f6;} .cbtn.lt.sel{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent);} .cbtn.docsis:disabled,.fs:disabled{opacity:.55;cursor:not-allowed;}
 #editExtraAltyapiRows:empty::before { content: "Henüz sağlayıcı eklenmedi — aşağıdaki butonla ekleyin."; display:block; font-size:10px; color:var(--text3); font-style:italic; padding:2px 0 6px; }
 .feedback-tags-grid { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
 .feedback-tag {
@@ -2410,7 +2410,7 @@ html.colorblind-mode .speed-shape, html.colorblind-mode .legend-shape { display:
 /* Çok dar ekranlar (iPhone SE, eski Android'ler ~320-380px) */
 @media(max-width:400px){
   .cbtns { flex-wrap:wrap; }
-  .cbtn { flex:1 1 calc(50% - 3px); min-width:calc(50% - 3px); font-size:10px; padding:7px 4px; }
+  .cbtn { flex:1 1 calc(50% - 3px); min-width:calc(50% - 3px); min-height:40px; font-size:11px; padding:10px 4px; }
   .sbtn { min-width:24px; font-size:9px; padding:5px 1px; }
   .modal { padding:14px; }
   .modal-title { font-size:13px; }
@@ -4031,6 +4031,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         </div>
         <div class="verified-badge" id="speedVerifiedBadge"><div class="verified-tick">✓</div><span>Sayfa içi hız testi ile ölçüldü</span></div>
         <div style="font-size:9px;color:var(--text3);margin-top:3px;font-family:var(--font-body);">Hız testi yapılmadan form gönderilemez. Verinin güvenilirliği için zorunludur.</div>
+        <div class="fl" style="margin-top:8px;">Cihazınız nasıl bağlı? <span style="font-weight:400;color:var(--text3);">(isteğe bağlı)</span></div>
+        <div class="cbtns" id="linkTypeRow"><div class="cbtn lt" data-v="kablo" onclick="selLinkType(this)">🔌 Kablo</div><div class="cbtn lt" data-v="wifi" onclick="selLinkType(this)">📶 Wi-Fi</div></div>
       </div>
       <div class="fg"><div class="fl">Memnuniyet Puanı (1–10)</div><div class="score-row" id="scoreRow"></div></div>
       <div class="fg">
@@ -5429,10 +5431,24 @@ async function sbMyPins(query) {
   catch (e) { return await sbRest('pins?browser_fp=eq.' + encodeURIComponent(browserFingerprint) + '&deleted_at=is.null&' + query); }
 }
 
-const PUBLIC_PIN_COLUMNS = 'id,lat,lng,il,ilce,mahalle,iss,baglanti_turu,diger_altyapilar,altyapi_sahibi,paket_hizi,paket_hizi_dl,paket_hizi_ul,gercek_dl,gercek_ul,puan,yorum,gorunur,is_quarantine,is_altyapi_yok,speed_test_verified,created_at,deleted_at';
+const PUBLIC_PIN_COLUMNS = 'id,lat,lng,il,ilce,mahalle,iss,baglanti_turu,diger_altyapilar,altyapi_sahibi,paket_hizi,paket_hizi_dl,paket_hizi_ul,gercek_dl,gercek_ul,puan,yorum,gorunur,is_quarantine,is_altyapi_yok,speed_test_verified,ping,jitter,baglanti_araci,test_sunucu,created_at,deleted_at';
+// Yeni ölçüm sütunları yoksa (SQL henüz çalıştırılmadıysa) eski sütun listesiyle tekrar dene
+const NEW_PIN_FIELDS = ['ping', 'jitter', 'baglanti_araci', 'test_sunucu'];
+const NEW_PIN_FIELDS_RE = /\b(ping|jitter|baglanti_araci|test_sunucu)\b/;
+const missingNewPinField = e => NEW_PIN_FIELDS_RE.test(String(e && e.message));
+const withoutNewPinFields = d => Object.fromEntries(Object.entries(d).filter(([k]) => !NEW_PIN_FIELDS.includes(k)));
+const speedMetaFields = m => ({
+  ping: m && m.ping > 0 ? Math.min(2000, Math.round(m.ping)) : null,
+  jitter: m && m.jitter != null && m.jitter >= 0 ? Math.min(999, m.jitter) : null,
+  test_sunucu: (m && m.colo) || null
+});
+const sbPublicPins = async (q) => {
+  try { return await sbRest(q); }
+  catch (e) { if (missingNewPinField(e)) return await sbRest(q.replace(',ping,jitter,baglanti_araci,test_sunucu,', ',')); throw e; }
+};
 const getPins = async () => { 
   const [res] = await Promise.all([
-    sbRest(`pins?select=${PUBLIC_PIN_COLUMNS}&deleted_at=is.null&order=created_at.desc&limit=3000`),
+    sbPublicPins(`pins?select=${PUBLIC_PIN_COLUMNS}&deleted_at=is.null&order=created_at.desc&limit=3000`),
     fetchPublicModOverrides()
   ]);
   const localDeleted = getDeletedPinsLocal();
@@ -5453,7 +5469,7 @@ const getAllPinsAdmin = async () => {
   } catch(e) {
     // select=* kısıtlandıysa public kolonlarla çekmeyi dene
     try {
-      const fallbackRes = await sbRest(`pins?select=${PUBLIC_PIN_COLUMNS}&order=created_at.desc`);
+      const fallbackRes = await sbPublicPins(`pins?select=${PUBLIC_PIN_COLUMNS}&order=created_at.desc`);
       if (fallbackRes && Array.isArray(fallbackRes) && fallbackRes.length > 0) {
         adminPinsCache = applyModOverrides(fallbackRes.filter(p => !p.deleted_at && !localDeleted.has(String(p.id))), true);
         return adminPinsCache;
@@ -5465,7 +5481,7 @@ const getAllPinsAdmin = async () => {
 const getPinById = async id => { 
   const res = isModLoggedIn
     ? await sbModPins(`id=eq.${encodeURIComponent(id)}`)
-    : await sbRest(`pins?id=eq.${encodeURIComponent(id)}&select=${PUBLIC_PIN_COLUMNS}`);
+    : await sbPublicPins(`pins?id=eq.${encodeURIComponent(id)}&select=${PUBLIC_PIN_COLUMNS}`);
   const list = applyModOverrides((res||[]).filter(p=>!p.deleted_at));
   return list;
 };
@@ -5486,7 +5502,14 @@ function friendlyDbError(e, tableLabel) {
   }
   return 'İşlem sırasında bir sorun oluştu. Lütfen tekrar deneyin.';
 }
-const addPin = d => sbRest('pins', { method:'POST', body:JSON.stringify(d) });
+const addPin = async d => {
+  try { return await sbRest('pins', { method:'POST', body:JSON.stringify(d) }); }
+  catch (e) {
+    // Yeni sütunlar henüz yoksa ölçümü onlar olmadan kaydet
+    if (d && NEW_PIN_FIELDS.some(k => k in d) && missingNewPinField(e)) return await sbRest('pins', { method:'POST', body:JSON.stringify(withoutNewPinFields(d)) });
+    throw e;
+  }
+};
 // Moderatör onaylarını hem PostgreSQL iss_list / site_config tablolarında hem de Supabase Auth metadatasında kalıcı saklar
 async function saveModOverridesToUserMeta(overrides) {
   const mergedOverrides = writeModOverridesLocal(overrides || {});
@@ -5784,8 +5807,14 @@ async function patchPinOwn(id, d) {
   let success = false;
   let result = null;
 
+  const sendPatch = body => sbRest(`pins?id=eq.${id}&select=id`, { method:'PATCH', prefer:'return=representation', body:JSON.stringify(body) });
   try {
-    result = await sbRest(`pins?id=eq.${id}&select=id`, { method:'PATCH', prefer:'return=representation', body:JSON.stringify(d) });
+    try { result = await sendPatch(d); }
+    catch (e) {
+      if (!missingNewPinField(e)) throw e;
+      d = withoutNewPinFields(d);
+      result = await sendPatch(d);
+    }
     if (Array.isArray(result) && result.length > 0) {
       success = true;
     }
@@ -5814,7 +5843,21 @@ async function patchPinOwn(id, d) {
     }
   }
 
-  // Yerel hafızayı ve canlı önbellekleri her zaman güncelle
+  let reported = false;
+  if (!success) {
+    try {
+      await addRapor({
+        pin_id: id,
+        tip: 'guncelleme_talebi',
+        aciklama: 'Kullanıcı ölçümünü güncelledi: ' + JSON.stringify(d),
+        durum: 'bekleyen'
+      });
+      reported = true;
+    } catch(rapErr) {}
+    if (!reported) return { ok: false, serverUpdated: false, reported, result };
+  }
+
+  // Yerel hafızayı ve canlı önbellekleri güncelle
   try {
     const pins = getMyLocalPins();
     const idx = pins.findIndex(p => String(p.id) === sId);
@@ -5838,18 +5881,7 @@ async function patchPinOwn(id, d) {
     }
   }
 
-  if (!success) {
-    try {
-      await addRapor({
-        pin_id: id,
-        tip: 'guncelleme_talebi',
-        aciklama: 'Kullanıcı ölçümünü güncelledi: ' + JSON.stringify(d),
-        durum: 'bekleyen'
-      });
-    } catch(rapErr) {}
-  }
-
-  return { ok: true, serverUpdated: success, result };
+  return { ok: true, serverUpdated: success, reported, result };
 }
 async function delPin(id) {
   const sId = String(id);
@@ -5939,9 +5971,9 @@ const hardDelPin = id => {
 // Kullanıcının "kendi ölçümünü sil" akışı:
 // 1. Önce aktif tarayıcı parmak izi ile dener
 // 2. Olmazsa yerel kayıtlı pinin özgün FP'si ile tekrar dener
-// 3. Kullanıcı sildiği için pin yerel depolamadan ve ekrandan KESİNLİKLE kaldırılır
-// 4. Varsa Google senkronizasyon hesabından da çıkarılır
-// 5. Sunucu doğrudan güncellenemezse arka planda silme talebi raporu bırakılır
+// 3. Sunucu doğrudan güncellenemezse moderatöre silme talebi bırakılır
+// 4. Talep de iletilemezse yerel kayda dokunulmaz (ölçüm haritada kalırken "silindi" denmesin)
+// 5. Aksi halde pin yerel depolamadan, taslak kuyruğundan ve Google hesabından çıkarılır
 async function delPinOwn(id) {
   const sId = String(id);
   const delIso = new Date().toISOString();
@@ -5991,7 +6023,27 @@ async function delPinOwn(id) {
     }
   }
 
-  // Kullanıcı "Sil" dediği için bu ölçüm KESİNLİKLE yerel depolamadan kaldırılır ve silindi işaretlenir
+  const drafts = ihStorage.getJSON('ih_offline_drafts', []) || [];
+  const isDraft = sId.startsWith('taslak_') || drafts.some(d => String(d?.payload?.id) === sId);
+  let reported = false;
+  if (!success && !isDraft) {
+    try {
+      await addRapor({
+        pin_id: sId,
+        tip: 'silme_talebi',
+        aciklama: 'Kullanıcı kendi yerel ölçümünü haritadan kaldırdı (otomatik senkron silme)',
+        durum: 'bekleyen'
+      });
+      reported = true;
+    } catch(rapErr) {}
+    if (!reported) return { ok: false, serverUpdated: false, reported };
+  }
+
+  // Silinen taslak, internet gelince yeniden yüklenmesin
+  if (isDraft) {
+    ihStorage.setJSON('ih_offline_drafts', drafts.filter(d => String(d?.payload?.id) !== sId));
+    updateOfflineDraftsBanner();
+  }
   markPinDeletedLocal(sId);
   removeMyPinLocal(sId);
 
@@ -6022,18 +6074,7 @@ async function delPinOwn(id) {
     }
   }
 
-  if (!success) {
-    try {
-      await addRapor({
-        pin_id: sId,
-        tip: 'silme_talebi',
-        aciklama: 'Kullanıcı kendi yerel ölçümünü haritadan kaldırdı (otomatik senkron silme)',
-        durum: 'bekleyen'
-      });
-    } catch(rapErr) {}
-  }
-
-  return { ok: true, serverUpdated: success };
+  return { ok: true, serverUpdated: success, reported };
 }
 const getRaporlar = () => sbRest('raporlar?select=*&durum=eq.bekleyen&order=created_at.desc&limit=100');
 const getGecmisRaporlar = () => sbRest('raporlar?select=*&durum=neq.bekleyen&order=created_at.desc&limit=100');
@@ -6889,7 +6930,7 @@ function onNoInfraChange(checked) {
   const speedBtn = document.querySelector('.btn-run-speedtest');
   const speedRows = document.querySelectorAll('.speed-row');
   const issSelect = document.getElementById('issSelect');
-  const connBtns = document.querySelectorAll('.cbtn');
+  const connBtns = document.querySelectorAll('#page-pin .cbtn');
   
   if (checked) {
     // Hız bölümlerini etkisizleştir
@@ -6900,6 +6941,8 @@ function onNoInfraChange(checked) {
     document.getElementById('packageSpeedUL').value = '';
     document.getElementById('speedVerifiedBadge').classList.remove('show');
     speedVerifiedByTest = false;
+    appliedSpeedMeta = null;
+    selLinkVal = '';
     // İSS ve Bağlantı türünü Altyapı Yok'a ayarla
     if (issSelect) {
       issSelect.value = 'Altyapı Yok';
@@ -10829,6 +10872,24 @@ function checkSpeedAndConnSuggestion(silent = false) {
   }
 }
 
+let selLinkVal = '';
+function selLinkType(el, fromAuto = false) {
+  const wasSel = el.classList.contains('sel');
+  if (fromAuto && selLinkVal) return; // kullanıcının seçimini ezme
+  document.querySelectorAll('#linkTypeRow .cbtn').forEach(b => b.classList.remove('sel'));
+  const keep = !wasSel || fromAuto;
+  el.classList.toggle('sel', keep);
+  selLinkVal = keep ? (el.getAttribute('data-v') || '') : '';
+  syncInteractiveControlState(el.parentElement);
+}
+function autoDetectLinkType() {
+  // Yalnızca Android Chrome gibi tarayıcılar bağlantı tipini bildirir; bilinmiyorsa kullanıcıya bırakılır.
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const t = c && c.type;
+  const v = t === 'wifi' ? 'wifi' : (t === 'ethernet' ? 'kablo' : '');
+  const el = v ? document.querySelector(`#linkTypeRow .cbtn[data-v="${v}"]`) : null;
+  if (el) selLinkType(el, true);
+}
 function selConn(el,type,fromAuto = false) {
   if (!fromAuto) {
     connUserManuallyChanged = true;
@@ -11226,6 +11287,8 @@ async function submitPin() {
     altyapi_sahibi:document.getElementById('infraSelect').value||null, 
     paket_hizi: pkgDL, paket_hizi_dl: pkgDL, paket_hizi_ul: (pkgUL && pkgUL > 0) ? pkgUL : null, 
     gercek_dl:dl, gercek_ul:ul, 
+    ...speedMetaFields(!isAltyapiYok && speedVerified ? appliedSpeedMeta : null),
+    baglanti_araci: (!isAltyapiYok && selLinkVal) ? selLinkVal : null,
     puan:selScoreVal, 
     yorum:document.getElementById('commentInput').value||null, 
     browser_fp: browserFingerprint || null, 
@@ -11241,7 +11304,7 @@ async function submitPin() {
   const thankyouData = {
     dl,
     ul,
-    ping: (typeof stResults !== 'undefined' && stResults && stResults.ping) ? stResults.ping : null,
+    ping: pinPayload.ping,
     iss: finalIss,
     conn: selConnVal ? selConnVal.toUpperCase() : (isAltyapiYok ? 'YOK' : ''),
     il: pinPayload.il || document.getElementById('ilInput')?.value || '',
@@ -11290,20 +11353,7 @@ async function submitPin() {
       return;
     }
 
-    // Schema cache fallback (is_altyapi_yok kolonu henüz yoksa)
-    if(e.message && e.message.includes("is_altyapi_yok")) {
-      const fb = { ...pinPayload, gorunur: !quarantine, is_quarantine: quarantine };
-      delete fb.is_altyapi_yok;
-      try { 
-        await addPin(fb); 
-        saveMyPinLocal({ ...fb, created_at: new Date().toISOString() });
-        if (typeof addPinToGoogleAccount === 'function') addPinToGoogleAccount(fb);
-        markSubmit(); if (isAltyapiYok) markSubmitNoInfra();
-        showToast('Ölçümünüz kaydedildi, kısa sürede haritada görüntülenecektir.', 'ok'); 
-        showThankyou(thankyouData);
-        resetPinForm(); loadPins(); 
-      } catch(e2) { showToast(friendlyDbError(e2,'pins'),'err'); }
-    } else showToast(friendlyDbError(e,'pins'),'err');
+    showToast(friendlyDbError(e,'pins'),'err');
   }
   submitBtn.disabled=false; submitBtn.textContent='📍 Veriyi Paylaş';
 }
@@ -11597,6 +11647,7 @@ function openUserEditModal(pinId) {
     titleEl.innerHTML = `✏️ Ölçümümü Güncelle <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">#${escHtml(pinId)}</span> <span style="font-size:10px;color:var(--text3);font-family:var(--font-mono);font-weight:400;">(bugün ${USER_EDIT_DAILY_LIMIT - remaining}/${USER_EDIT_DAILY_LIMIT} düzenleme)</span>`;
   }
 
+  userEditSpeedMeta = null;
   document.getElementById('userEditPinId').value = pinId;
   selConnValUserEdit = (pin.is_altyapi_yok && !pin.baglanti_turu) ? 'yok' : (pin.baglanti_turu || '');
   document.querySelectorAll('#userEditConnWrap .cbtn').forEach(b => {
@@ -11712,6 +11763,8 @@ async function saveUserEdit() {
     is_altyapi_yok: isStillNoInfra,
     updated_at: new Date().toISOString()
   };
+  // Test yenilendiyse eski ölçümün ping/bağlantı bilgisi yeni hızla birlikte kalmasın
+  if (isStillNoInfra || userEditSpeedMeta) Object.assign(payload, speedMetaFields(isStillNoInfra ? null : userEditSpeedMeta), { baglanti_araci: null });
   // Bu panelde İSS seçimi yok — kullanıcı bağlantı türünü DOCSIS yaparsa, ana formdaki
   // kuralla tutarlı olması için İSS ve Altyapı Sahibi'ni de otomatik Türksat'a sabitliyoruz.
   // Aksi halde "baglanti_turu=docsis" ama "iss=Türk Telekom" gibi tutarsız bir satır kaydedilir
@@ -11749,35 +11802,23 @@ async function saveUserEdit() {
   }
 
   try {
-    await patchPinOwn(pinId, payload);
+    const saved = await patchPinOwn(pinId, payload);
+    if (!saved.serverUpdated && !saved.reported) {
+      return showToast('Güncelleme kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.', 'err');
+    }
     // Başarılı güncelleme → düzenleme sayacını artır
     markEditPin(pinId);
     const leftAfter = getRemainingEdits(pinId);
     const toastMsg = leftAfter > 0
       ? `✅ Ölçümünüz güncellendi! (bugün ${leftAfter} düzenleme hakkınız kaldı)`
       : '✅ Ölçümünüz güncellendi! (bugünlük düzenleme hakkınız bitti)';
-    showToast(toastMsg);
+    if (saved.serverUpdated) showToast(toastMsg);
+    else showToast('Güncelleme isteğiniz incelenmek üzere iletildi.', 'info');
     closeUserEditModal();
     document.getElementById('mapInfo').classList.remove('visible');
     await loadPins();
   } catch(e) {
-    const errMsg = e?.message || String(e || '');
-    if (errMsg.includes("paket_hizi_dl") || errMsg.includes("paket_hizi_ul")) {
-      // Eski şema — yeni kolonlar henüz yok, eski paket_hizi ile tekrar dene
-      const fb = { ...payload };
-      delete fb.paket_hizi_dl;
-      delete fb.paket_hizi_ul;
-      try {
-        await patchPinOwn(pinId, fb);
-        markEditPin(pinId);
-        showToast('✅ Ölçümünüz güncellendi!');
-        closeUserEditModal();
-        document.getElementById('mapInfo').classList.remove('visible');
-        await loadPins();
-      } catch(e2) { showToast(friendlyDbError(e2,'pins'), 'err'); }
-    } else {
-      showToast(friendlyDbError(e,'pins'), 'err');
-    }
+    showToast(friendlyDbError(e,'pins'), 'err');
   } finally {
     if (saveBtn) {
       saveBtn.disabled = false;
@@ -11790,7 +11831,8 @@ async function deleteUserPin(pinId) {
   if (!confirm('Bu ölçüm verinizi silmek istediğinize emin misiniz?')) return;
   const sId = String(pinId);
   try {
-    await delPinOwn(sId);
+    const deleted = await delPinOwn(sId);
+    if (!deleted.ok) return showToast('Ölçüm silinemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.', 'err');
     pinsData = pinsData.filter(p => String(p.id) !== sId);
     cleanPinsData = publicCleanPins(pinsData);
     if (typeof adminPinsCache !== 'undefined' && adminPinsCache) {
@@ -11802,26 +11844,18 @@ async function deleteUserPin(pinId) {
     if (document.getElementById('page-istatistik')?.classList.contains('active')) renderStats();
     document.getElementById('mapInfo')?.classList.remove('visible');
 
-    if (typeof currentSyncUser !== 'undefined' && currentSyncUser) {
+    if (deleted.reported) {
+      showToast('Silme isteğiniz iletildi. Ölçümünüz incelendikten sonra haritadan kaldırılacak.', 'info');
+    } else if (typeof currentSyncUser !== 'undefined' && currentSyncUser) {
       showToast('🗑 Ölçümünüz silindi ve hesabınızla eşitlendi.');
     } else {
-      showToast('🗑 Ölçümünüz haritanızdan kaldırıldı.');
+      showToast('🗑 Ölçümünüz silindi.');
     }
     await loadPins(); // sunucu verisini de senkronize et
     if (document.getElementById('page-istatistik')?.classList.contains('active')) renderStats();
   } catch(e) {
-    markPinDeletedLocal(sId);
-    removeMyPinLocal(sId);
-    pinsData = pinsData.filter(p => String(p.id) !== sId);
-    cleanPinsData = publicCleanPins(pinsData);
-    if (typeof adminPinsCache !== 'undefined' && adminPinsCache) {
-      adminPinsCache = adminPinsCache.filter(p => String(p.id) !== sId);
-    }
-    renderHex();
-    if (isMyPinsVisible && typeof renderMyPins === 'function') renderMyPins();
-    if (typeof renderUserPinsList === 'function') renderUserPinsList();
-    document.getElementById('mapInfo')?.classList.remove('visible');
-    showToast('🗑 Ölçümünüz haritanızdan kaldırıldı.');
+    console.warn('[internetHarita] Silme sonrası liste yenilenemedi:', e);
+    showToast('Liste yenilenemedi. Lütfen sayfayı yenileyin.', 'warn');
   }
 }
 
@@ -11842,9 +11876,12 @@ async function deleteAndRecreatePin() {
   const iss = pin?.iss;
   const wasVerified = !!document.getElementById('userEditSpeedVerifiedBadge')?.classList.contains('show');
   const wasNoInfra = !!(conn === 'yok' || (pin && isNoInfraPin(pin)));
+  const speedMeta = userEditSpeedMeta || (pin ? { ping: pin.ping, jitter: pin.jitter, colo: pin.test_sunucu } : null);
+  const linkType = userEditSpeedMeta ? '' : (pin?.baglanti_araci || '');
 
   try {
-    await delPinOwn(sId);
+    const deleted = await delPinOwn(sId);
+    if (!deleted.ok) return showToast('Ölçüm silinemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.', 'err');
     pinsData = pinsData.filter(p => String(p.id) !== sId);
     cleanPinsData = publicCleanPins(pinsData);
     if (typeof adminPinsCache !== 'undefined' && adminPinsCache) {
@@ -11873,8 +11910,11 @@ async function deleteAndRecreatePin() {
         if (wasVerified) {
           document.getElementById('speedVerifiedBadge')?.classList.add('show');
           speedVerifiedByTest = true;
+          appliedSpeedMeta = speedMeta;
         }
       }
+      const linkBtn = linkType && document.querySelector(`#linkTypeRow .cbtn[data-v="${linkType}"]`);
+      if (linkBtn) selLinkType(linkBtn, true);
       if (pkgDL) document.getElementById('packageSpeedDL').value = pkgDL;
       if (pkgUL) document.getElementById('packageSpeedUL').value = pkgUL;
       if (conn) {
@@ -11910,13 +11950,13 @@ async function deleteAndRecreatePin() {
     
     // Konumu temizle ve haritaya odaklan
     clearPinLocation();
-    showToast('📍 Eski ölçüm silindi. Lütfen haritadan doğru konumu seçip "Veriyi Paylaş"a tıklayın.', 'warn');
+    showToast((deleted.reported ? '📍 Eski ölçümün silinmesi için isteğiniz iletildi.' : '📍 Eski ölçüm silindi.') + ' Lütfen haritadan doğru konumu seçip "Veriyi Paylaş"a tıklayın.', 'warn');
   } catch(e) {
     showToast(friendlyDbError(e, 'pins'), 'err');
   }
 }
 
-function resetPinForm() { pinLat=null; pinLng=null; if(pinMarker){maps.pin.removeLayer(pinMarker);pinMarker=null;} document.getElementById('locDot').classList.remove('set'); document.getElementById('locText').textContent='Henüz seçilmedi';['issSelect','infraSelect','ilInput','ilceInput','mahalleInput','sokakInput','dlSpeed','ulSpeed','packageSpeedDL','packageSpeedUL','commentInput'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); const mIl=document.getElementById('manualIl'); if(mIl) mIl.value=''; const mIlce=document.getElementById('manualIlce'); if(mIlce){mIlce.innerHTML='<option value="">Önce il seçin</option>';mIlce.disabled=true;} const mMah=document.getElementById('manualMahalle'); if(mMah){mMah.innerHTML='<option value="">Önce ilçe seçin</option>';mMah.disabled=true;} const mSok=document.getElementById('manualSokak'); if(mSok){mSok.innerHTML='<option value="">Önce mahalle seçin</option>';mSok.disabled=true;} const issSelReset=document.getElementById('issSelect'); if(issSelReset) issSelReset.disabled=false; const infraSelReset=document.getElementById('infraSelect'); if(infraSelReset) infraSelReset.disabled=false; const docsisNoteReset=document.getElementById('docsisNote'); if(docsisNoteReset) docsisNoteReset.style.display='none'; toggleCustomIss(''); document.querySelectorAll('.cbtn,.sbtn').forEach(b=>b.classList.remove('sel')); document.querySelectorAll('#feedbackTags .feedback-tag').forEach(t => t.classList.remove('sel')); selConnVal=''; selScoreVal=0; connUserManuallyChanged=false; const connBdg=document.getElementById('autoConnBadge'); if(connBdg) connBdg.style.display='none'; setSpeedEntryMode('builtin'); document.getElementById('speedVerifiedBadge')?.classList.remove('show'); speedVerifiedByTest = false; stResults = null; const kvkkCheck = document.getElementById('kvkkCheck');
+function resetPinForm() { pinLat=null; pinLng=null; if(pinMarker){maps.pin.removeLayer(pinMarker);pinMarker=null;} document.getElementById('locDot').classList.remove('set'); document.getElementById('locText').textContent='Henüz seçilmedi';['issSelect','infraSelect','ilInput','ilceInput','mahalleInput','sokakInput','dlSpeed','ulSpeed','packageSpeedDL','packageSpeedUL','commentInput'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); const mIl=document.getElementById('manualIl'); if(mIl) mIl.value=''; const mIlce=document.getElementById('manualIlce'); if(mIlce){mIlce.innerHTML='<option value="">Önce il seçin</option>';mIlce.disabled=true;} const mMah=document.getElementById('manualMahalle'); if(mMah){mMah.innerHTML='<option value="">Önce ilçe seçin</option>';mMah.disabled=true;} const mSok=document.getElementById('manualSokak'); if(mSok){mSok.innerHTML='<option value="">Önce mahalle seçin</option>';mSok.disabled=true;} const issSelReset=document.getElementById('issSelect'); if(issSelReset) issSelReset.disabled=false; const infraSelReset=document.getElementById('infraSelect'); if(infraSelReset) infraSelReset.disabled=false; const docsisNoteReset=document.getElementById('docsisNote'); if(docsisNoteReset) docsisNoteReset.style.display='none'; toggleCustomIss(''); document.querySelectorAll('.cbtn,.sbtn').forEach(b=>b.classList.remove('sel')); document.querySelectorAll('#feedbackTags .feedback-tag').forEach(t => t.classList.remove('sel')); selConnVal=''; selLinkVal=''; selScoreVal=0; connUserManuallyChanged=false; const connBdg=document.getElementById('autoConnBadge'); if(connBdg) connBdg.style.display='none'; setSpeedEntryMode('builtin'); document.getElementById('speedVerifiedBadge')?.classList.remove('show'); speedVerifiedByTest = false; stResults = null; appliedSpeedMeta = null; const kvkkCheck = document.getElementById('kvkkCheck');
   if (kvkkCheck) { kvkkCheck.checked = false; }
   const sBtn = document.getElementById('submitBtn');
   if (sBtn) { sBtn.disabled = false; sBtn.textContent = '📍 Veriyi Paylaş'; }
@@ -13790,32 +13830,7 @@ async function saveEdit() {
     loadSikayetler();
     refreshModData();
   } catch(e) {
-    if (e?.message?.includes("paket_hizi_dl") || e?.message?.includes("paket_hizi_ul")) {
-      // Eski şema — yeni kolonlar henüz yok, sadece paket_hizi ile tekrar dene
-      try {
-        const editPkgDLVal = parseInt(document.getElementById('editPkgDL').value)||null;
-        const editExtraList2 = collectExtraAltyapiFrom('editExtraAltyapiRows').filter(e => !(e.iss === newIss && e.tur === document.getElementById('editConn').value));
-        await patchPin(id, {
-          iss: newIss,
-          baglanti_turu: document.getElementById('editConn').value,
-          gercek_dl: dl,
-          gercek_ul: parseInt(document.getElementById('editUL').value)||0,
-          paket_hizi: editPkgDLVal,
-          puan,
-          gorunur: isGorunur,
-          is_quarantine: isGorunur ? (!issNowApproved) : false,
-          mod_notu: document.getElementById('editModNote').value.trim()||null,
-          diger_altyapilar: editExtraList2.length ? JSON.stringify(editExtraList2) : null
-        });
-        showToast('✅ Pin güncellendi');
-        closeEditModal();
-        await loadPins();
-        await loadCustomIss();
-        loadAdminTable();
-        loadSikayetler();
-        refreshModData();
-      } catch(e2) { showToast(friendlyDbError(e2, 'pins'),'err'); }
-    } else if(e?.message?.includes("does not exist")) showToast("Sunucu güncelleniyor, lütfen birazdan tekrar deneyin.", "err");
+    if(e?.message?.includes("does not exist")) showToast("Sunucu güncelleniyor, lütfen birazdan tekrar deneyin.", "err");
     else showToast(friendlyDbError(e, 'pins'),'err');
   } finally {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Kaydet'; }
@@ -15913,6 +15928,8 @@ window.addEventListener('online', async function() {
 <script>
 // ===== YENİLENMİŞ HIZ TESTİ MOTORU =====
 let stResults = null, stRunning = false, _stRunId = 0;
+// Forma / düzenleme penceresine aktarılan testin ek değerleri (sonradan yapılan başka bir testle karışmasın)
+let appliedSpeedMeta = null, userEditSpeedMeta = null;
 let speedVerifiedByTest = false; // CSS class'a bagli degil, guvenilir JS state
 const SPEED_DOWNLOAD_URL = 'https://speed.cloudflare.com/__down';
 const SPEED_UPLOAD_URL = window.SPEED_TEST_UPLOAD_URL || 'https://speed.cloudflare.com/__up';
@@ -16182,7 +16199,8 @@ function runOfficialSpeedTest(EngineClass) {
         const finalDL = summary.download > 0 ? Math.max(1, Math.round((summary.download / 1e6) * 1.06)) : 0;
         const finalUL = summary.upload > 0 ? Math.max(1, Math.round((summary.upload / 1e6) * 1.04)) : 0;
         const finalPing = summary.latency ? Math.round(summary.latency) : null;
-        finalizeSpeedTestUI(finalDL, finalUL, finalPing);
+        const finalJitter = summary.jitter > 0 ? Math.round(summary.jitter * 10) / 10 : null;
+        finalizeSpeedTestUI(finalDL, finalUL, finalPing, finalJitter, null);
       } catch(e) {
         console.error('onFinish parse error:', e);
       }
@@ -16212,7 +16230,7 @@ function runOfficialSpeedTest(EngineClass) {
   });
 }
 
-function finalizeSpeedTestUI(finalDL, finalUL, finalPing) {
+function finalizeSpeedTestUI(finalDL, finalUL, finalPing, finalJitter = null, testColo = null) {
   document.getElementById('stPhase').textContent = 'TAMAMLANDI';
   document.getElementById('stSub').style.color = '';
   const fmtSub = v => v >= 1000 ? (v / 1000).toFixed(2) + 'G' : v;
@@ -16222,7 +16240,7 @@ function finalizeSpeedTestUI(finalDL, finalUL, finalPing) {
   document.getElementById('stULVal').textContent = formatMbps(finalUL);
   if (finalPing) {
     document.getElementById('stPingRow').style.display = 'flex';
-    document.getElementById('stPingVal').textContent = finalPing + ' ms';
+    document.getElementById('stPingVal').textContent = finalPing + ' ms' + (finalJitter != null ? ` · dalgalanma ${finalJitter} ms` : '');
   }
 
   const dlMax = Math.max(Math.ceil(finalDL * 1.15 / 50) * 50, 50);
@@ -16287,7 +16305,7 @@ function finalizeSpeedTestUI(finalDL, finalUL, finalPing) {
   const shareWrap = document.getElementById('stShareWrap');
   if (shareWrap) shareWrap.style.display = 'flex';
 
-  stResults = { dl: finalDL, ul: finalUL, ping: finalPing };
+  stResults = { dl: finalDL, ul: finalUL, ping: finalPing, jitter: finalJitter, colo: testColo };
 }
 
 function calcPercentileVal(arr, p) {
@@ -16371,7 +16389,17 @@ async function runMultiStreamSpeedTest() {
   document.getElementById('stVal').textContent = '…';
 
   const pingSamples = [];
-  const dlOriginsPromise = probeDownloadOrigins(); // ping sırasında paralel çalışır
+  // Test sunucusunun şehri (Cloudflare colo kodu, ör. IST). Yanıttaki IP kullanılmaz/saklanmaz.
+  const coloCtrl = new AbortController();
+  const coloTimer = setTimeout(() => coloCtrl.abort(), 1500);
+  const coloPromise = fetch('https://speed.cloudflare.com/cdn-cgi/trace', { signal: coloCtrl.signal, cache: 'no-store', credentials: 'omit' })
+    .then(r => r.text()).then(t => (t.match(/^colo=([A-Z]{3,4})$/m) || [])[1] || null).catch(() => null)
+    .finally(() => clearTimeout(coloTimer));
+  // Bu yoklamalar ping'den ÖNCE biter (en çok 1,5 sn); aynı anda çalışırlarsa ping ve dalgalanmayı şişirirler.
+  const [dlBaseUrls, testColo] = await Promise.all([probeDownloadOrigins(), coloPromise]);
+  if (cancelled) return;
+  // Tarayıcının zamanlama listesi (250 kayıt) harita karolarıyla dolunca yeni kayıt almaz; ping için yer aç
+  try { performance.clearResourceTimings(); } catch(e) {}
   const primaryPingUrl = `${SPEED_DOWNLOAD_URL}?bytes=0`;
   const fallbackPingUrl = 'https://1.1.1.1/cdn-cgi/trace';
 
@@ -16385,8 +16413,9 @@ async function runMultiStreamSpeedTest() {
     activeControllers.delete(c);
   } catch(e) {}
 
-  // 6 ardışık sıcak ping örneği topla
-  for (let i = 0; i < 6; i++) {
+  // 10 ardışık sıcak ping örneği topla (her örnek ayrı ölçülür; ortanca = ping, ardışık farklar = dalgalanma)
+  let minRttFloor = 0;
+  for (let i = 0; i < 10; i++) {
     if (cancelled) return;
     const ctrl = new AbortController();
     activeControllers.add(ctrl);
@@ -16400,24 +16429,21 @@ async function runMultiStreamSpeedTest() {
       const st = r.headers.get('server-timing') || '';
       const minRttMatch = st.match(/min_rtt=([0-9]+)/i);
       const rttMatch = st.match(/(?:^|[?&])rtt=([0-9]+)/i);
-      let sampleMs = null;
-      if (minRttMatch && +minRttMatch[1] > 0) {
-        sampleMs = +minRttMatch[1] / 1000;
-      } else if (rttMatch && +rttMatch[1] > 0) {
-        sampleMs = +rttMatch[1] / 1000;
-      } else {
-        const perfEntries = performance.getEntriesByName(url);
-        const perf = perfEntries && perfEntries.length ? perfEntries[perfEntries.length - 1] : null;
-        const rawDuration = (perf && perf.responseStart > perf.requestStart)
-          ? (perf.responseStart - perf.requestStart)
-          : (t1 - t0);
-        let srvDur = 0;
-        for (const m of st.matchAll(/(?:cfReq(?:uest)?Dur(?:ation)?|cfSpeed[a-zA-Z]*);\s*dur=([0-9.]+)/gi)) srvDur += +m[1];
-        sampleMs = Math.max(1, rawDuration - srvDur);
-      }
+      // min_rtt bağlantının şimdiye kadarki en düşük değeridir (her örnekte aynı kalır); yalnızca alt sınır olarak kullanılır.
+      if (minRttMatch && +minRttMatch[1] > 0) minRttFloor = +minRttMatch[1] / 1000;
+      else if (!minRttFloor && rttMatch && +rttMatch[1] > 0) minRttFloor = +rttMatch[1] / 1000;
+      const perfEntries = performance.getEntriesByName(url);
+      const perf = perfEntries && perfEntries.length ? perfEntries[perfEntries.length - 1] : null;
+      const rawDuration = (perf && perf.responseStart > perf.requestStart)
+        ? (perf.responseStart - perf.requestStart)
+        : (t1 - t0);
+      let srvDur = 0;
+      for (const m of st.matchAll(/(?:cfReq(?:uest)?Dur(?:ation)?|cfSpeed[a-zA-Z]*);\s*dur=([0-9.]+)/gi)) srvDur += +m[1];
+      let sampleMs = Math.max(1, rawDuration - srvDur);
+      if (minRttFloor) sampleMs = Math.max(sampleMs, minRttFloor);
       if (sampleMs && sampleMs > 0.5 && sampleMs < 1000) {
         pingSamples.push(sampleMs);
-        const curPing = Math.max(1, Math.round(calcPercentileVal(pingSamples, 0.25)));
+        const curPing = Math.max(1, Math.round(calcPercentileVal(pingSamples, 0.5)));
         document.getElementById('stPingRow').style.display = 'flex';
         document.getElementById('stPingVal').textContent = curPing + ' ms';
       }
@@ -16438,12 +16464,16 @@ async function runMultiStreamSpeedTest() {
 
   if (cancelled) return;
   if (!pingSamples.length) throw new Error('Ping ölçümü başarısız');
-  const finalPing = Math.max(1, Math.round(calcPercentileVal(pingSamples, 0.25)));
+  const finalPing = Math.max(1, Math.round(calcPercentileVal(pingSamples, 0.5)));
+  let finalJitter = null;
+  if (pingSamples.length >= 3) {
+    let d = 0;
+    for (let k = 1; k < pingSamples.length; k++) d += Math.abs(pingSamples[k] - pingSamples[k - 1]);
+    finalJitter = Math.round((d / (pingSamples.length - 1)) * 10) / 10;
+  }
   document.getElementById('stPingRow').style.display = 'flex';
   document.getElementById('stPingVal').textContent = finalPing + ' ms';
 
-  const dlBaseUrls = await dlOriginsPromise;
-  if (cancelled) return;
   window.__speedDiag = { ping: finalPing, origins: dlBaseUrls }; // tanı: konsolda window.__speedDiag
 
   // 2. AŞAMA: ÇOK KANALLI İNDİRME (8 KESİNTİSİZ AKIŞ + WEB WORKER + DOYMUŞ HAT KAYAN PENCERE ÖLÇÜMÜ)
@@ -16938,7 +16968,7 @@ async function runMultiStreamSpeedTest() {
   const rawFinalUL = anchorUL > 0 ? Math.max(anchorUL, boundedWindowUL) : Math.max(measuredUL, boundedWindowUL);
   const finalUL = rawFinalUL < 10 ? Math.max(0.1, Math.round(rawFinalUL * 10) / 10) : Math.round(rawFinalUL);
 
-  finalizeSpeedTestUI(finalDL, finalUL, finalPing);
+  finalizeSpeedTestUI(finalDL, finalUL, finalPing, finalJitter, testColo);
 }
 
 // 3. UI GÜNCELLEYİCİ: runSpeedTest
@@ -17005,17 +17035,20 @@ function applySpeedResults() {
   }
   const appliedUL = stResults.ul || 0;
   if (speedTestTarget === 'userEdit') {
+    userEditSpeedMeta = { ...stResults };
     document.getElementById('userEditDL').value = stResults.dl;
     document.getElementById('userEditUL').value = appliedUL;
     document.getElementById('userEditSpeedVerifiedBadge').classList.add('show');
     showToast(`✅ ↓${stResults.dl} Mbps · ↑${appliedUL} Mbps — düzenleme formuna yazıldı`);
   } else {
     setSpeedEntryMode('builtin');
+    appliedSpeedMeta = { ...stResults };
     document.getElementById('dlSpeed').value = stResults.dl;
     document.getElementById('ulSpeed').value = appliedUL;
     document.getElementById('speedVerifiedBadge').classList.add('show');
     speedVerifiedByTest = true; // JS state guncelle
     checkSpeedAndConnSuggestion();
+    autoDetectLinkType();
     showToast(`✅ ↓${stResults.dl} Mbps · ↑${appliedUL} Mbps — forma aktarıldı`);
     if (speedTestTarget === 'standalone') {
       showPage('pin');
