@@ -4404,7 +4404,7 @@ CREATE POLICY "Moderatörler ISS yönetir" ON public.iss_list FOR ALL TO authent
           Onaylanan pinler ve özel İSS'ler moderatör hesabınızla bulutta anında saklanır. Tarayıcı önbelleği temizlense dahi oturum açtığınızda onaylarınız hesabınızdan otomatik olarak geri yüklenir.
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
-          <button class="btn-ghost" onclick="syncModOverridesToServer();showToast('🔄 Veritabanı eşitlemesi tamamlandı');" style="padding:6px 12px;font-size:11px;">🔄 Veritabanına Eşitle</button>
+          <button class="btn-ghost" onclick="syncModOverridesFromButton(this)" style="padding:6px 12px;font-size:11px;">🔄 Veritabanına Eşitle</button>
         </div>
       </div>
 
@@ -5755,47 +5755,52 @@ async function patchPin(id, d) {
   }
 
   await cloudSyncPromise;
+  // Yerel onay hafızası korunur (syncModOverridesToServer yeniden dener) ama başarı gibi gösterilmez
+  if (!updatedRow) throw lastError || new Error('0 satır');
   return true;
 }
 
 // Moderatör onay hafızasını (ih_mod_overrides) sunucuya otomatik eşitler (yerel onayları ASLA silmez)
+// Eşitlenemeyen kayıt sayısını döndürür
 async function syncModOverridesToServer() {
-  if (!isModLoggedIn || !currentModUser) return;
+  if (!isModLoggedIn || !currentModUser) throw new Error('Moderatör oturumu yok');
+  const overrides = getModOverrides();
+  const ids = Object.keys(overrides);
+  if (!ids.length) return 0;
+
+  await saveModOverridesToUserMeta(overrides);
+
+  let failed = 0;
+  for (const id of ids) {
+    const ov = overrides[id];
+    if (!ov || ov.deleted_at || !(ov.gorunur === true || ov.is_quarantine === false)) continue;
+    const cleanPayload = {
+      ...(ov.iss ? { iss: ov.iss } : {}),
+      gorunur: ov.gorunur !== false,
+      is_quarantine: false
+    };
+    const send = async opts => {
+      const res = await sbRest(`pins?id=eq.${id}&select=id,gorunur,is_quarantine`, {
+        method: 'PATCH', prefer: 'return=representation', ...opts, body: JSON.stringify(cleanPayload)
+      });
+      return Array.isArray(res) && res.length > 0 && isRowVerifiedAfterPatch(res[0], cleanPayload);
+    };
+    try {
+      if (!(await send(ov.browser_fp ? { customFp: ov.browser_fp } : {})) && !(await send({}))) failed++;
+    } catch(err) { failed++; }
+  }
+  return failed;
+}
+
+async function syncModOverridesFromButton(btn) {
+  btn.disabled = true;
+  showToast('🔄 Eşitleniyor...');
   try {
-    const overrides = getModOverrides();
-    const ids = Object.keys(overrides);
-    if (!ids.length) return;
-
-    await saveModOverridesToUserMeta(overrides);
-
-    const verifyFields = 'id,gorunur,is_quarantine';
-    for (const id of ids) {
-      const ov = overrides[id];
-      if (!ov || ov.deleted_at) continue;
-      if (ov.gorunur === true || ov.is_quarantine === false) {
-        const cleanPayload = {
-          ...(ov.iss ? { iss: ov.iss } : {}),
-          gorunur: ov.gorunur !== false,
-          is_quarantine: false
-        };
-        try {
-          const res = await sbRest(`pins?id=eq.${id}&select=${verifyFields}`, {
-            method: 'PATCH',
-            prefer: 'return=representation',
-            ...(ov.browser_fp ? { customFp: ov.browser_fp } : {}),
-            body: JSON.stringify(cleanPayload)
-          });
-          if (!Array.isArray(res) || !res.length || !isRowVerifiedAfterPatch(res[0], cleanPayload)) {
-            await sbRest(`pins?id=eq.${id}&select=${verifyFields}`, {
-              method: 'PATCH',
-              prefer: 'return=representation',
-              body: JSON.stringify(cleanPayload)
-            });
-          }
-        } catch(err) {}
-      }
-    }
-  } catch(e) {}
+    const failed = await syncModOverridesToServer();
+    if (failed) showToast(`${failed} kayıt eşitlenemedi. Bu ölçümler silinmiş olabilir.`, 'warn');
+    else showToast('✅ Veritabanı eşitlendi');
+  } catch(e) { showToast('Eşitleme yapılamadı, lütfen tekrar deneyin.', 'err'); }
+  btn.disabled = false;
 }
 
 // Kullanıcının "kendi ölçümünü düzenle" akışı:
@@ -5848,7 +5853,7 @@ async function patchPinOwn(id, d) {
     try {
       await addRapor({
         pin_id: id,
-        tip: 'guncelleme_talebi',
+        tip: 'guncelleme', // raporlar_tip_check yalnızca RAPOR_TIP_LABELS türlerini kabul eder
         aciklama: 'Kullanıcı ölçümünü güncelledi: ' + JSON.stringify(d),
         durum: 'bekleyen'
       });
@@ -5883,6 +5888,30 @@ async function patchPinOwn(id, d) {
 
   return { ok: true, serverUpdated: success, reported, result };
 }
+// Moderatör silmesi sunucuda gerçekleştikten sonra yerel kayıtlardan çıkar
+function forgetDeletedPin(sId, delIso) {
+  markPinDeletedLocal(sId);
+  removeMyPinLocal(sId);
+  try {
+    const updatedOverrides = writeModOverridesLocal({
+      [sId]: {
+        ...(getModOverrides()[sId] || {}),
+        deleted_at: delIso,
+        gorunur: false,
+        is_quarantine: false,
+        updated_at: Date.now()
+      }
+    });
+    saveModOverridesToUserMeta(updatedOverrides);
+  } catch(e) {}
+  if (typeof currentSyncUser !== 'undefined' && currentSyncUser) {
+    try {
+      const remaining = getMyLocalPins();
+      sbc.auth.updateUser({ data: { my_pins: remaining } }).catch(() => {});
+    } catch(e) {}
+  }
+}
+// Sunucu silmezse hata fırlatır; RLS engeli hata değil boş liste döndürdüğü için satır sayısına bakılır
 async function delPin(id) {
   const sId = String(id);
   const existingPin = (typeof adminPinsCache !== 'undefined' && Array.isArray(adminPinsCache))
@@ -5890,82 +5919,36 @@ async function delPin(id) {
     : null;
   const pinFp = existingPin?.browser_fp || null;
   const delIso = new Date().toISOString();
+  const opts = { prefer: 'return=representation', ...(pinFp ? { customFp: pinFp } : {}) };
 
-  markPinDeletedLocal(sId);
-  removeMyPinLocal(sId);
+  let success = false, lastError = null;
   try {
-    const updatedOverrides = writeModOverridesLocal({
-      [sId]: {
-        ...(getModOverrides()[sId] || {}),
-        deleted_at: delIso,
-        gorunur: false,
-        is_quarantine: false,
-        updated_at: Date.now()
-      }
-    });
-    saveModOverridesToUserMeta(updatedOverrides);
-  } catch(e) {}
-  if (typeof currentSyncUser !== 'undefined' && currentSyncUser) {
-    try {
-      const remaining = getMyLocalPins();
-      sbc.auth.updateUser({ data: { my_pins: remaining } }).catch(() => {});
-    } catch(e) {}
-  }
-
-  let success = false;
-  // 1. Soft delete (return=minimal kolon erişim kısıtlamalarını engeller)
-  try {
-    const res = await sbRest(`pins?id=eq.${sId}`, {
-      method: 'PATCH',
-      prefer: 'return=minimal',
-      ...(pinFp ? { customFp: pinFp } : {}),
-      body: JSON.stringify({ deleted_at: delIso, gorunur: false })
-    });
-    if (res && res.ok) success = true;
+    const res = await sbRest(`pins?id=eq.${sId}&select=id`, { ...opts, method: 'PATCH', body: JSON.stringify({ deleted_at: delIso, gorunur: false }) });
+    success = Array.isArray(res) && res.length > 0;
   } catch(e) {
+    lastError = e;
     console.warn('[internetHarita] delPin PATCH hatası:', e);
   }
-
-  // 2. Yedek olarak DELETE dene
+  // Yedek olarak DELETE dene
   if (!success) {
     try {
-      const res = await sbRest(`pins?id=eq.${sId}`, {
-        method: 'DELETE',
-        prefer: 'return=minimal',
-        ...(pinFp ? { customFp: pinFp } : {})
-      });
-      if (res && res.ok) success = true;
+      const res = await sbRest(`pins?id=eq.${sId}&select=id`, { ...opts, method: 'DELETE' });
+      success = Array.isArray(res) && res.length > 0;
     } catch(e2) {
+      lastError = e2;
       console.warn('[internetHarita] delPin DELETE hatası:', e2);
     }
   }
-
-  return { ok: true, serverUpdated: success };
+  if (!success) throw lastError || new Error('0 satır');
+  forgetDeletedPin(sId, delIso);
+  return { ok: true, serverUpdated: true };
 }
-const hardDelPin = id => {
+const hardDelPin = async id => {
   const sId = String(id);
-  const delIso = new Date().toISOString();
-  markPinDeletedLocal(sId);
-  removeMyPinLocal(sId);
-  try {
-    const updatedOverrides = writeModOverridesLocal({
-      [sId]: {
-        ...(getModOverrides()[sId] || {}),
-        deleted_at: delIso,
-        gorunur: false,
-        is_quarantine: false,
-        updated_at: Date.now()
-      }
-    });
-    saveModOverridesToUserMeta(updatedOverrides);
-  } catch(e) {}
-  if (typeof currentSyncUser !== 'undefined' && currentSyncUser) {
-    try {
-      const remaining = getMyLocalPins();
-      sbc.auth.updateUser({ data: { my_pins: remaining } }).catch(() => {});
-    } catch(e) {}
-  }
-  return sbRest(`pins?id=eq.${sId}`, { method: 'DELETE', prefer: 'return=minimal' });
+  const res = await sbRest(`pins?id=eq.${sId}&select=id`, { method: 'DELETE', prefer: 'return=representation' });
+  if (!Array.isArray(res) || !res.length) throw new Error('0 satır');
+  forgetDeletedPin(sId, new Date().toISOString());
+  return { ok: true };
 };
 
 // Kullanıcının "kendi ölçümünü sil" akışı:
@@ -6030,8 +6013,8 @@ async function delPinOwn(id) {
     try {
       await addRapor({
         pin_id: sId,
-        tip: 'silme_talebi',
-        aciklama: 'Kullanıcı kendi yerel ölçümünü haritadan kaldırdı (otomatik senkron silme)',
+        tip: 'diger',
+        aciklama: 'Silme talebi: Kullanıcı kendi ölçümünün haritadan kaldırılmasını istiyor.',
         durum: 'bekleyen'
       });
       reported = true;
@@ -12818,7 +12801,7 @@ async function refreshModData() {
     adminPinsCache = pins;
     const raporlar = await getRaporlar() || [];
     updateModStatsSummary(pins, raporlar);
-    syncModOverridesToServer();
+    syncModOverridesToServer().catch(() => {});
   } catch(e) { /* badge update failed silently */ }
 }
 
@@ -13114,69 +13097,93 @@ async function loadSikayetler() {
   }
 }
 
-async function groupAction(idsJson, approve) {
-  let rawIds; try { rawIds = JSON.parse(idsJson.replace(/&quot;/g,'"')); } catch(e) { return; }
-  const ids = rawIds.map(String);
+// Moderatör onaylama/gizleme işlemlerinin ortak adımı; sunucuda gerçekten değişenleri döndürür
+async function setPinsVisibility(ids, approve) {
+  const findPin = id => (adminPinsCache || []).find(x => String(x.id) === id) || (pinsData || []).find(x => String(x.id) === id);
+  // Kartları anında kaldır; başarısız olanlar refreshModViews ile geri gelir
+  ids.forEach(id => document.getElementById('mc_' + id)?.remove());
+  updateInboxSummary();
+  if (approve) {
+    // Yalnızca listede olmayan İSS eklenir: addIssToList var olan kaydın rengini ve sırasını ezer
+    const newIss = new Set(ids.map(findPin)
+      .filter(p => p && p.iss && !p.is_altyapi_yok && (p.baglanti_turu || '').toLowerCase() !== 'yok' && !isApprovedPublicIss(p.iss))
+      .map(p => p.iss));
+    for (const iss of newIss) {
+      registerLocalApprovedIss(iss, false);
+      try { await addIssToList({ name: iss, color: issHashColor(iss), active: true, sort_order: 99 }); } catch(e) {}
+    }
+  }
+  const results = await Promise.allSettled(ids.map(id => {
+    const p = findPin(id);
+    return patchPin(id, { ...(p && p.iss ? { iss: p.iss } : {}), gorunur: approve, is_quarantine: false });
+  }));
+  const done = ids.filter((_, i) => results[i].status === 'fulfilled');
+  const failed = results.filter(r => r.status === 'rejected').map(r => r.reason);
+  const doneSet = new Set(done);
+  const apply = p => doneSet.has(String(p.id)) ? { ...p, gorunur: approve, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : p;
+  adminPinsCache = (adminPinsCache || []).map(apply);
+  pinsData = (pinsData || []).map(apply);
+  cleanPinsData = publicCleanPins(pinsData);
+  if (approve) await loadIssListAndRenderChips();
+  if (maps.main) { renderHex(); renderModPins(); }
+  return { done, failed };
+}
+
+// Silinen pinleri bellekten ve açık listelerden çıkarır
+function dropPinsFromViews(ids) {
   const idsSet = new Set(ids);
+  ids.forEach(id => document.getElementById('mc_' + id)?.remove());
+  adminPinsCache = (adminPinsCache || []).filter(p => !idsSet.has(String(p.id)));
+  pinsData = (pinsData || []).filter(p => !idsSet.has(String(p.id)));
+  cleanPinsData = publicCleanPins(pinsData);
+  if (maps.main) { renderHex(); renderModPins(); }
+}
+
+// Moderatör işleminden sonra harita, gelen kutusu, tablo ve özetleri sunucudan tazeler
+async function refreshModViews() {
+  await loadPins();
+  await loadCustomIss();
+  await loadSikayetler();
+  loadAdminTable();
+  updateInboxSummary();
+  updateModStatsSummary();
+}
+
+// Tek, grup ve toplu onaylama/gizleme düğmelerinin hepsi buradan geçer
+async function runPinsVisibility(ids, approve) {
   try {
-    // 0. Kartları anında DOM'dan kaldır (iyimser UI tepkisi)
-    ids.forEach(id => document.getElementById('mc_'+id)?.remove());
-    updateInboxSummary();
+    const { done, failed } = await setPinsVisibility(ids, approve);
+    const verb = approve ? 'onaylandı' : 'gizlendi';
+    if (!done.length) showToast(friendlyDbError(failed[0], 'pins'), 'err');
+    else if (failed.length) showToast(`${done.length} pin ${verb}, ${failed.length} pin ${approve ? 'onaylanamadı' : 'gizlenemedi'}`, 'warn');
+    else showToast(`${approve ? '✅' : '👁'} ${ids.length > 1 ? ids.length + ' pin' : 'Pin'} ${verb}`);
+    await refreshModViews();
+  } catch(e) { showToast(friendlyDbError(e, 'pins'), 'err'); }
+}
 
-    if (approve) {
-      const targetPins = (adminPinsCache || []).filter(p => idsSet.has(String(p.id)));
-      for (const p of targetPins) {
-        const isNoInfraPin = !!(p.is_altyapi_yok || (p.baglanti_turu || '').toLowerCase() === 'yok' || canonicalIssName(p.iss) === 'Altyapı Yok');
-        if (p.iss && !isNoInfraPin && !isApprovedPublicIss(p.iss)) {
-          registerLocalApprovedIss(p.iss, false);
-          try { await addIssToList({ name: p.iss, color: issHashColor(p.iss), active: true, sort_order: 99 }); } catch(issErr) {}
-        }
-      }
-    }
-    await Promise.all(ids.map(id => {
-      const p = (adminPinsCache || []).find(x => String(x.id) === String(id)) || (pinsData || []).find(x => String(x.id) === String(id));
-      return patchPin(id, { ...(p && p.iss ? { iss: p.iss } : {}), gorunur: approve, is_quarantine: false });
-    }));
-    await loadIssListAndRenderChips();
-    showToast(approve ? `✅ ${ids.length} pin onaylandı` : `👁 ${ids.length} pin gizlendi`);
+async function groupAction(idsJson, approve) {
+  let ids; try { ids = JSON.parse(idsJson.replace(/&quot;/g,'"')).map(String); } catch(e) { return; }
+  await runPinsVisibility(ids, approve);
+}
 
-    if (typeof adminPinsCache !== 'undefined' && Array.isArray(adminPinsCache)) {
-      adminPinsCache = adminPinsCache.map(p => idsSet.has(String(p.id)) ? { ...p, gorunur: approve, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : p);
-    }
-    if (typeof pinsData !== 'undefined' && Array.isArray(pinsData)) {
-      pinsData = pinsData.map(p => idsSet.has(String(p.id)) ? { ...p, gorunur: approve, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : p);
-      cleanPinsData = publicCleanPins(pinsData);
-      if (maps.main) { renderHex(); renderModPins(); }
-    }
-    await loadPins();
-    await loadCustomIss();
-    await loadSikayetler();
-    loadAdminTable();
-    updateInboxSummary();
-    updateModStatsSummary();
+// Grup ve seçili pinleri siler; yalnızca sunucuda silinenler listeden çıkar
+async function runPinsDelete(ids) {
+  try {
+    const results = await Promise.allSettled(ids.map(id => delPin(id)));
+    const failed = results.filter(r => r.status === 'rejected');
+    if (failed.length === ids.length) throw failed[0].reason;
+    const done = ids.filter((_, i) => results[i].status === 'fulfilled');
+    dropPinsFromViews(done);
+    if (failed.length) showToast(`${done.length} pin silindi, ${failed.length} pin silinemedi`, 'warn');
+    else showToast(`🗑 ${done.length} pin silindi`);
+    await refreshModViews();
   } catch(e) { showToast(friendlyDbError(e, 'pins'),'err'); }
 }
 
 async function groupDelete(idsJson) {
-  let rawIds; try { rawIds = JSON.parse(idsJson.replace(/&quot;/g,'"')); } catch(e) { return; }
-  const ids = rawIds.map(String);
-  const idsSet = new Set(ids);
+  let ids; try { ids = JSON.parse(idsJson.replace(/&quot;/g,'"')).map(String); } catch(e) { return; }
   if (!confirm(`Seçilen ${ids.length} adet pin kalıcı olarak silinsin mi?`)) return;
-  try {
-    await Promise.all(ids.map(id => delPin(id)));
-    ids.forEach(id => document.getElementById('mc_'+id)?.remove());
-    adminPinsCache = adminPinsCache.filter(p => !idsSet.has(String(p.id)));
-    pinsData = pinsData.filter(p => !idsSet.has(String(p.id)));
-    cleanPinsData = publicCleanPins(pinsData);
-    if (maps.main) { renderHex(); renderModPins(); }
-    showToast(`🗑 ${ids.length} pin silindi`);
-    await loadPins();
-    await loadCustomIss();
-    await loadSikayetler();
-    loadAdminTable();
-    updateInboxSummary();
-    updateModStatsSummary();
-  } catch(e) { showToast(friendlyDbError(e, 'pins'),'err'); }
+  await runPinsDelete(ids);
 }
 
 async function loadAdminTable() {
@@ -13191,60 +13198,9 @@ async function loadAdminTable() {
   } catch(e) { if (tbody) tbody.innerHTML='<tr><td colspan="9" style="color:var(--danger);padding:10px;text-align:center;">Veriler yüklenirken bir sorun oluştu.</td></tr>'; }
 }
 
-async function quickApprovePinRow(id) {
-  const sId = String(id);
-  try {
-    const p = (adminPinsCache || []).find(x => String(x.id) === sId) || (pinsData || []).find(x => String(x.id) === sId);
-    if (!p) return;
-    document.getElementById('mc_' + sId)?.remove();
-    if (p.iss) {
-      registerLocalApprovedIss(p.iss, false);
-      try {
-        await addIssToList({ name: p.iss, color: issHashColor(p.iss), active: true, sort_order: 99 });
-      } catch(issErr) {}
-    }
-    await patchPin(sId, { ...(p.iss ? { iss: p.iss } : {}), gorunur: true, is_quarantine: false });
-    await loadIssListAndRenderChips();
-    showToast(`✅ "${p.iss || 'Pin'}" onaylandı ve haritada yayına alındı!`);
-    if (typeof adminPinsCache !== 'undefined' && Array.isArray(adminPinsCache)) {
-      adminPinsCache = adminPinsCache.map(x => String(x.id) === sId ? { ...x, gorunur: true, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : x);
-    }
-    if (typeof pinsData !== 'undefined' && Array.isArray(pinsData)) {
-      pinsData = pinsData.map(x => String(x.id) === sId ? { ...x, gorunur: true, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : x);
-      cleanPinsData = publicCleanPins(pinsData);
-      if (maps.main) { renderHex(); renderModPins(); }
-    }
-    // Veritabanından taze veri çek ve tüm listeleri güncelle
-    await loadPins();
-    await loadCustomIss();
-    await loadSikayetler();
-    filterAdminTable(document.getElementById('tableSearch')?.value || '');
-    updateModStatsSummary();
-    updateInboxSummary();
-  } catch (err) {
-    showToast('Onaylama hatası: ' + friendlyDbError(err, 'pins'), 'err');
-  }
-}
+const quickApprovePinRow = id => runPinsVisibility([String(id)], true);
 
-async function quickHidePinRow(id) {
-  const sId = String(id);
-  try {
-    document.getElementById('mc_' + sId)?.remove();
-    await patchPin(sId, { gorunur: false, is_quarantine: false });
-    showToast(`👁 Pin gizlendi`);
-    if (typeof adminPinsCache !== 'undefined' && Array.isArray(adminPinsCache)) {
-      adminPinsCache = adminPinsCache.map(x => String(x.id) === sId ? { ...x, gorunur: false, is_quarantine: false } : x);
-    }
-    await loadPins();
-    await loadCustomIss();
-    await loadSikayetler();
-    filterAdminTable(document.getElementById('tableSearch')?.value || '');
-    updateModStatsSummary();
-    updateInboxSummary();
-  } catch (err) {
-    showToast(friendlyDbError(err, 'pins'), 'err');
-  }
-}
+const quickHidePinRow = id => runPinsVisibility([String(id)], false);
 
 function clearAdminTableFilters() {
   const input = document.getElementById('tableSearch');
@@ -13692,34 +13648,7 @@ async function undoRapor(id) {
 }
 
 async function handleRapor(id, durum) { try { await patchRapor(id,{durum}); showToast('✅ Rapor güncellendi'); await loadRaporlar(); if (gecmisRaporlarYuklendi) loadGecmisRaporlar(); updateInboxSummary(); } catch(e) { showToast(friendlyDbError(e, 'raporlar'),'err'); } }
-async function modAction(id, approve) { 
-  const sId = String(id);
-  try { 
-    document.getElementById('mc_'+sId)?.remove(); 
-    const p = (adminPinsCache || []).find(x => String(x.id) === sId) || (pinsData || []).find(x => String(x.id) === sId);
-    if (approve && p && p.iss) {
-      registerLocalApprovedIss(p.iss, false);
-      try { await addIssToList({ name: p.iss, color: issHashColor(p.iss), active: true, sort_order: 99 }); } catch(issErr) {}
-    }
-    await patchPin(sId, { ...(p && p.iss ? { iss: p.iss } : {}), gorunur: approve, is_quarantine: false }); 
-    if (approve) await loadIssListAndRenderChips();
-    showToast(approve ? '✅ Pin onaylandı' : '👁 Pin gizlendi'); 
-    if (typeof adminPinsCache !== 'undefined' && Array.isArray(adminPinsCache)) {
-      adminPinsCache = adminPinsCache.map(p => String(p.id) === sId ? { ...p, gorunur: approve, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : p);
-    }
-    if (typeof pinsData !== 'undefined' && Array.isArray(pinsData)) {
-      pinsData = pinsData.map(p => String(p.id) === sId ? { ...p, gorunur: approve, is_quarantine: false, sikayet_sayisi: 0, is_spam: false } : p);
-      cleanPinsData = publicCleanPins(pinsData);
-      if (maps.main) { renderHex(); renderModPins(); }
-    }
-    await loadPins(); 
-    await loadCustomIss();
-    await loadSikayetler(); 
-    loadAdminTable();
-    updateInboxSummary();
-    updateModStatsSummary();
-  } catch(e) { showToast(friendlyDbError(e, 'pins'),'err'); } 
-}
+const modAction = (id, approve) => runPinsVisibility([String(id)], approve);
 
 async function openEditModal(id) {
   try {
@@ -13819,9 +13748,24 @@ async function saveEdit() {
       puan,
       gorunur: isGorunur,
       is_quarantine: isGorunur ? (!issNowApproved) : false,
-      mod_notu: document.getElementById('editModNote').value.trim()||null,
       diger_altyapilar: editExtraList.length ? JSON.stringify(editExtraList) : null
     });
+    // Not ayrı kaydedilir: patchPin bu alanı bilerek ayıklar, not hatası onayı engellemesin
+    const modNote = document.getElementById('editModNote').value.trim() || null;
+    const notePin = (adminPinsCache || []).find(x => String(x.id) === String(id));
+    let noteSaved = true;
+    if (!notePin || (notePin.mod_notu || null) !== modNote) {
+      try {
+        const noteRes = await sbRest(`pins?id=eq.${id}&select=id`, { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify({ mod_notu: modNote }) });
+        noteSaved = Array.isArray(noteRes) && noteRes.length > 0;
+      } catch(noteErr) { noteSaved = false; console.warn('[internetHarita] Moderatör notu kaydedilemedi:', noteErr); }
+    }
+    if (!noteSaved) {
+      showToast('Pin güncellendi ama moderatör notu kaydedilemedi. Tekrar deneyin.', 'warn');
+      await loadPins();
+      return;
+    }
+    if (notePin) notePin.mod_notu = modNote;
     showToast('✅ Pin güncellendi');
     closeEditModal();
     await loadPins();
@@ -13879,66 +13823,20 @@ function toggleAllPins(el) { document.querySelectorAll('.pin-check').forEach(cb=
 async function bulkApprovePins() {
   const ids = Array.from(document.querySelectorAll('.pin-check:checked')).map(cb=>String(cb.value));
   if (!ids.length) return showToast('Seçili pin yok','err');
-  const idsSet = new Set(ids);
   const btn = document.getElementById('bulkApproveBtn'); btn.textContent='Onaylanıyor...'; btn.disabled=true;
-  await loadIssListAndRenderChips(); // taze cache
-  
-  // Önce bilinmeyen ISS'leri tespit edip topluca ekle
-  const unapprovedIssNames = new Set();
-  ids.forEach(id => {
-    const p = adminPinsCache.find(x => String(x.id) === id);
-    if (p && !isApprovedPublicIss(p.iss)) unapprovedIssNames.add(p.iss);
-  });
-  for (const iss of unapprovedIssNames) {
-    try { await addIssToList({ name: iss, color: issHashColor(iss), active: true, sort_order: 99 }); } catch(e) {}
-    registerLocalApprovedIss(iss, false);
-  }
-  if (unapprovedIssNames.size > 0) await loadIssListAndRenderChips();
-
-  let ok=0, fail=0;
-  await Promise.all(ids.map(async (id) => {
-    try {
-      const p = (adminPinsCache || []).find(x => String(x.id) === String(id));
-      await patchPin(id, { ...(p && p.iss ? { iss: p.iss } : {}), gorunur: true, is_quarantine: false });
-      ok++;
-    } catch(e) { fail++; }
-  }));
-  btn.textContent='✅ Seçilileri Onayla'; btn.disabled=false;
-  showToast(`✅ ${ok} pin onaylandı${fail?', '+fail+' hata':''}`);
-  adminPinsCache = adminPinsCache.map(p => idsSet.has(String(p.id)) ? {...p, gorunur:true, is_quarantine:false, sikayet_sayisi: 0, is_spam: false} : p);
-  pinsData = pinsData.map(p => idsSet.has(String(p.id)) ? {...p, gorunur:true, is_quarantine:false, sikayet_sayisi: 0, is_spam: false} : p);
-  cleanPinsData = publicCleanPins(pinsData);
-  if (maps.main) { renderHex(); renderModPins(); }
-  await loadPins();
-  await loadCustomIss();
-  await loadSikayetler();
-  loadAdminTable();
-  updateInboxSummary();
-  updateModStatsSummary();
+  try {
+    try { await loadIssListAndRenderChips(); } catch(e) {} // İSS listesi güncel olsun
+    await runPinsVisibility(ids, true);
+  } finally { btn.textContent='✅ Seçilileri Onayla'; btn.disabled=false; }
 }
 
 async function bulkDeletePins() {
   const ids = Array.from(document.querySelectorAll('.pin-check:checked')).map(cb=>String(cb.value));
   if (!ids.length) return showToast('Seçili pin yok','err');
   if (!confirm(`Seçili ${ids.length} pini silmek istediğinize emin misiniz?`)) return;
-  const idsSet = new Set(ids);
   const btn = document.getElementById('bulkDelBtn'); btn.textContent='Siliniyor...'; btn.disabled=true;
-  let ok=0, fail=0;
-  await Promise.all(ids.map(async (id) => {
-    try { await delPin(id); ok++; } catch(e) { fail++; }
-  }));
-  if (fail) showToast(`✅ ${ok} silindi, ⚠ ${fail} başarısız`, 'warn'); else showToast(`✅ ${ok} pin silindi`);
-  btn.textContent='🗑 Seçilileri Sil'; btn.disabled=false;
-  adminPinsCache = adminPinsCache.filter(p => !idsSet.has(String(p.id)));
-  pinsData = pinsData.filter(p => !idsSet.has(String(p.id)));
-  cleanPinsData = publicCleanPins(pinsData);
-  if (maps.main) { renderHex(); renderModPins(); }
-  await loadPins();
-  await loadCustomIss();
-  await loadSikayetler();
-  loadAdminTable();
-  updateInboxSummary();
-  updateModStatsSummary();
+  try { await runPinsDelete(ids); }
+  finally { btn.textContent='🗑 Seçilileri Sil'; btn.disabled=false; }
 }
 
 async function loadStatEditTable(search) {
@@ -14725,27 +14623,28 @@ async function syncOfflineDrafts(isManual) {
   }
   _isSyncingDrafts = true;
   let successCount = 0;
-  const remaining = [];
+  const sentIds = new Set();
   try {
     for (const draft of drafts) {
       try {
         await addPin(draft.payload);
         saveMyPinLocal({ ...draft.payload, is_draft: false, created_at: new Date().toISOString() });
         if (typeof addPinToGoogleAccount === 'function') addPinToGoogleAccount(draft.payload);
-        successCount++;
+        sentIds.add(draft.id); successCount++;
       } catch(err) {
         const errMsg = String(err?.message || err);
         // Sunucuda bu ID zaten kayıtlıysa (ilk denemede yazılıp ağ kesintisinde yanıt gecikmişse), başarılı say
         if (errMsg.includes('duplicate key') || errMsg.includes('23505') || errMsg.includes('already exists')) {
           saveMyPinLocal({ ...draft.payload, is_draft: false, created_at: new Date().toISOString() });
           if (typeof addPinToGoogleAccount === 'function') addPinToGoogleAccount(draft.payload);
-          successCount++;
+          sentIds.add(draft.id); successCount++;
         } else {
           console.warn('[internetHarita] Taslak senkron hatası:', err);
-          remaining.push(draft);
         }
       }
     }
+    // Gönderim sürerken eklenen veya silinen taslaklar ezilmesin diye kuyruk yeniden okunur
+    const remaining = ihStorage.getJSON('ih_offline_drafts', []).filter(d => !sentIds.has(d.id));
     // Eski sürümlerden kalma 'taslak_' önekli mükerrer kayıtları temizle
     if (remaining.length === 0) {
       try {
