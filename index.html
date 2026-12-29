@@ -60,7 +60,7 @@ if (t === 'light') document.documentElement.classList.add('light');
 {"@type":"Question","name":"İnternetHarita bir internet servis sağlayıcısına bağlı mı?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Hiçbir internet servis sağlayıcısıyla ticari veya sponsorluk bağı yoktur; proje bağımsızdır ve kodu GitHub üzerinde açıktır."}},
 {"@type":"Question","name":"Konumum veya ev adresim kaydediliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hane gizliliği için konumlar yaklaşık 100 metre bulanıklaştırılır. Kişisel kimlik veya kesin ev adresi toplanmaz."}},
 {"@type":"Question","name":"Haritadaki verilerin doğruluğu nasıl sağlanıyor?","acceptedAnswer":{"@type":"Answer","text":"Eklenen veriler hız ve altyapı tutarlılığı açısından kontrol edilir, hatalı veya yanıltıcı girişler ayıklanır. Veriler topluluktan geldiği için tek tek ölçümler kesin sonuç sayılmamalıdır."}},
-{"@type":"Question","name":"Mobil veriyle ölçüm ekleyebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Telefonunuzun mobil verisiyle ekleyemezsiniz. Superbox, RedBox gibi ev tipi mobil internet kullanıyorsanız bağlantı türünde “Ev tipi mobil” seçeneğini işaretleyin; bu ölçümler sabit internetten ayrı gösterilir."}}
+{"@type":"Question","name":"Mobil veriyle ölçüm ekleyebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. Ölçüm ekleme formunun üstünden “Mobil” seçeneğini işaretleyin; isterseniz telefon mu ev modemi mi kullandığınızı ve şebekenizi (5G, 4.5G, 3G) belirtin. Mobil ölçümler sabit internet ortalamalarına katılmaz ve haritada ayrı gösterilir."}}
 ]}]}
 </script>
 <style>
@@ -152,7 +152,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <div class="card"><h3>📊 İstatistikler</h3><p>Servis sağlayıcılara göre hız ve kalite istatistikleri, memnuniyet sıralaması, en hızlı iller ve lokasyonlar.</p><a class="more" href="/harita.html#istatistikler">İstatistiklere git →</a></div>
 <div class="card"><h3>⚖️ İSS Kıyasla</h3><p>İki servis sağlayıcının gerçek kullanıcı ölçümlerini, hız ve memnuniyet skorlarını yan yana karşılaştırın; isterseniz bir lokasyonla sınırlayın.</p><a class="more" href="/harita.html#karsilastir">Karşılaştır →</a></div>
 <div class="card"><h3>⚡ Hız Testi</h3><p>Tarayıcınızdan indirme, yükleme ve ping ölçün; sonuçlar veri ekleme formuna otomatik aktarılır.</p><a class="more" href="/harita.html#speedtest">Testi başlat →</a></div>
-<div class="card"><h3>📍 Veri Ekle</h3><p>Kendi bağlantınızın deneyimini toplulukla paylaşın. Harita sabit internet içindir; lütfen WiFi veya sabit bağlantınızdan veri girin.</p><a class="more" href="/harita.html#pin">Veri ekle →</a></div>
+<div class="card"><h3>📍 Veri Ekle</h3><p>Kendi bağlantınızın deneyimini toplulukla paylaşın. Hem sabit hem mobil internet ölçümünüzü ekleyebilirsiniz; ikisi haritada ayrı gösterilir.</p><a class="more" href="/harita.html#pin">Veri ekle →</a></div>
 </div>
 </section>
 
@@ -205,7 +205,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <h3>Haritadaki verilerin doğruluğu nasıl sağlanıyor?</h3>
 <p>Eklenen veriler hız ve altyapı tutarlılığı açısından kontrol edilir, hatalı veya yanıltıcı girişler ayıklanır. Veriler topluluktan geldiği için tek tek ölçümleri kesin sonuç olarak görmemek gerekir.</p>
 <h3>Mobil veriyle ölçüm ekleyebilir miyim?</h3>
-<p>Telefonunuzun mobil verisiyle ekleyemezsiniz. Superbox, RedBox gibi ev tipi mobil internet kullanıyorsanız bağlantı türünde “Ev tipi mobil” seçeneğini işaretleyin; bu ölçümler sabit internetten ayrı gösterilir.</p>
+<p>Evet. Ölçüm ekleme formunun üstünden “Mobil” seçeneğini işaretleyin; isterseniz telefon mu ev modemi mi kullandığınızı ve şebekenizi (5G, 4.5G, 3G) belirtin. Mobil ölçümler sabit internet ortalamalarına katılmaz ve haritada ayrı gösterilir.</p>
 <h3>Projeye nasıl katkı verebilirim?</h3>
 <p>Kendi bağlantınızın verisini ekleyerek, hata bildirerek ya da <a href="https://github.com/rasne-dev/internetharita" rel="noopener">GitHub deposundan</a> kod katkısıyla destek olabilirsiniz. Sitedeki reklamlar alan adı ve sunucu maliyetlerini karşılamak içindir; proje kâr amacı gütmez.</p>
 </section>

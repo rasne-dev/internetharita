@@ -18,7 +18,7 @@ Taşınmadan önce yeni mahallenizdeki gerçek internet hızlarını ve fiber or
 ## 🚀 Öne Çıkan Özellikler
 
 * ⚡ **Dahili Doğrulanmış Hız Testi:** Harita içerisinden tek tıkla indirme (download), yükleme (upload) ve gecikme (ping) testi yapabilirsiniz. Test sonuçları `⚡ Doğrulandı` rozetiyle kaydedilerek verilerin güvenilirliği artırılır.
-* 📶 **Wi-Fi Odaklı Doğru Ölçüm:** Mobil verinin sabit internet ölçümlerini yanıltmasını önlemek için kullanıcılar ev/iş yeri Wi-Fi bağlantısıyla teste yönlendirilir.
+* 📶 **Wi-Fi Odaklı Doğru Ölçüm:** Mobil verinin sabit internet ölçümlerini yanıltmasını önlemek için kullanıcılar ev/iş yeri Wi-Fi bağlantısıyla teste yönlendirilir. Mobil internet ölçümleri (telefon veya Superbox gibi ev modemleri) haritada ayrı gösterilir.
 * 📱 **PWA & Mobil Uyum (Ana Ekrana Ekle):** Progressive Web App (PWA) altyapısı sayesinde mobil tarayıcılardan tek tıkla ana ekrana uygulama gibi eklenebilir, tam ekran uygulama deneyimi sunar.
 * 🏷️ **Hazır Deneyim Etiketleri:** Yalnızca hız rakamları değil; *"Akşam saatlerinde hız düşüyor"*, *"Oyunlarda ping yüksek"*, *"Kesinti çok sık"*, *"Fiyat/Performans iyi"*, *"Müşteri hizmetleri ilgisiz"* gibi hazır etiketlerle gerçek kullanıcı deneyiminizi aktarabilirsiniz.
 * 🚫 **"Altyapı Yok" Bildirimi:** İnternet altyapısı bulunmayan bölgeler için bildirim bırakabilir, mahallenizdeki sayısal uçurumu ve altyapı talebini harita üzerinde belgeleyebilirsiniz.
@@ -101,7 +101,7 @@ Before moving to a new neighborhood, you can verify genuine connection speeds, c
 ## 🚀 Key Features
 
 * ⚡ **Integrated Speed Test:** Perform download, upload, and ping tests directly on the map. Results measured on-site earn a `⚡ Verified` badge.
-* 📶 **Wi-Fi Focused Accurate Measurements:** Directs users to run tests via home/office Wi-Fi networks to prevent cellular data from skewing broadband statistics.
+* 📶 **Wi-Fi Focused Accurate Measurements:** Directs users to run tests via home/office Wi-Fi networks to prevent cellular data from skewing broadband statistics. Mobile internet results (phones or home routers such as Superbox) are shown separately on the map.
 * 📱 **PWA & Mobile Install Ready:** Progressive Web App support allows instant "Add to Home Screen" installation on mobile devices for an app-like experience.
 * 🏷️ **Experience Tags:** Share qualitative feedback with single-click preset tags (e.g., *"Speed drops during evenings"*, *"High ping in games"*, *"Frequent disconnections"*, *"Good value for price"*).
 * 🚫 **"No Infrastructure" Reporting:** Users without broadband access can flag their location, highlighting digital divide zones and underserved neighborhoods.
