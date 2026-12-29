@@ -1371,6 +1371,10 @@ html.light .sr-ping { background:#f5f7fa; }
 .hex-pin-conn-badge.conn-vdsl { background:rgba(6,182,212,.15); color:#22d3ee; border:1px solid rgba(6,182,212,.4); }
 .hex-pin-conn-badge.conn-adsl { background:rgba(239,68,68,.15); color:#f87171; border:1px solid rgba(239,68,68,.4); }
 .hex-pin-conn-badge.conn-docsis { background:rgba(59,130,246,.15); color:#60a5fa; border:1px solid rgba(59,130,246,.4); }
+.hex-pin-conn-badge.conn-mobil { background:rgba(16,185,129,.15); color:#10b981; border:1px solid rgba(16,185,129,.4); }
+/* Ev tipi mobil görünümünde bölge paneli yalnızca ölçüm listesini gösterir */
+.map-info:not(.mobil) #infoMobilNote { display:none; }
+.map-info.mobil .map-info-body > :not(#infoMobilNote):not(#hexPinsList):not(#infoBildirBtn) { display:none !important; }
 .hex-pin-conn-badge.conn-diger { background:rgba(255,255,255,.08); color:var(--text2); border:1px solid var(--border); }
 .hex-pin-sub-badge { font-size:8px; font-family:var(--font-mono); color:var(--text3); border:1px solid var(--border); background:var(--surface3,#1c2733); border-radius:6px; padding:1px 5px; margin-left:3px; }
 .user-pin-actions { display: flex; gap: 8px; margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); }
@@ -1434,7 +1438,7 @@ html.light .sr-ping { background:#f5f7fa; }
 .fiu{position:relative;} .fiu input{ width:100%;padding:9px 44px 9px 12px; background:var(--surface2);border:1px solid var(--border); color:var(--text);border-radius:7px;font-size:12px; outline:none;} .fiu input:focus{border-color:var(--accent);} .fiu-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text3);font-family:var(--font-mono);pointer-events:none;}
 .speed-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .score-row{display:flex;gap:4px;flex-wrap:wrap;}
 .sbtn{ flex:1;min-width:28px;min-height:38px;padding:8px 2px;border-radius:5px; border:1px solid var(--border);background:var(--surface2); color:var(--text3);font-size:12px;font-weight:700;font-family:var(--font-mono); cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center; } .sbtn.sel{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
-.cbtns{display:flex;gap:6px;} .cbtn{ flex:1;padding:8px;border-radius:6px; border:1px solid var(--border);background:var(--surface2); color:var(--text3);font-size:11px;font-weight:700;font-family:var(--font-mono); cursor:pointer;text-align:center; } .cbtn.fiber.sel{background:rgba(147,51,234,.12);border-color:#9333ea;color:#9333ea;} .cbtn.vdsl.sel{background:rgba(6,182,212,.12);border-color:#06b6d4;color:#06b6d4;} .cbtn.adsl.sel{background:rgba(229,57,53,.12);border-color:var(--s5);color:var(--s5);} .cbtn.docsis.sel{background:rgba(59,130,246,.12);border-color:#3b82f6;color:#3b82f6;} .cbtn.lt.sel{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent);} .cbtn.docsis:disabled,.fs:disabled{opacity:.55;cursor:not-allowed;}
+.cbtns{display:flex;gap:6px;} .cbtn{ flex:1;padding:8px;border-radius:6px; border:1px solid var(--border);background:var(--surface2); color:var(--text3);font-size:11px;font-weight:700;font-family:var(--font-mono); cursor:pointer;text-align:center; } .cbtn.fiber.sel{background:rgba(147,51,234,.12);border-color:#9333ea;color:#9333ea;} .cbtn.vdsl.sel{background:rgba(6,182,212,.12);border-color:#06b6d4;color:#06b6d4;} .cbtn.adsl.sel{background:rgba(229,57,53,.12);border-color:var(--s5);color:var(--s5);} .cbtn.docsis.sel{background:rgba(59,130,246,.12);border-color:#3b82f6;color:#3b82f6;} .cbtn.mobil{flex:1 1 100%;} .cbtn.mobil.sel{background:rgba(16,185,129,.12);border-color:#10b981;color:#10b981;} .cbtn.lt.sel{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent);} .cbtn.docsis:disabled,.fs:disabled{opacity:.55;cursor:not-allowed;}
 #editExtraAltyapiRows:empty::before { content: "Henüz sağlayıcı eklenmedi — aşağıdaki butonla ekleyin."; display:block; font-size:10px; color:var(--text3); font-style:italic; padding:2px 0 6px; }
 .feedback-tags-grid { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
 .feedback-tag {
@@ -3183,8 +3187,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           </div>
         </div>
 
-        <!-- BAĞLANTI TÜRÜ -->
+        <!-- HARİTA TÜRÜ: sabit ve ev tipi mobil ölçümler hiçbir zaman birlikte gösterilmez -->
         <div class="sidebar-section">
+          <div class="sidebar-section-title">İnternet Türü</div>
+          <div class="mode-tabs">
+            <div class="mode-tab active" id="mapNetSabit" onclick="setMapNet('sabit')">🏠 Sabit</div>
+            <div class="mode-tab" id="mapNetMobil" onclick="setMapNet('mobil')">📡 Ev tipi mobil</div>
+          </div>
+        </div>
+
+        <!-- BAĞLANTI TÜRÜ -->
+        <div class="sidebar-section" id="connTypeSection">
           <div class="sidebar-section-title">Bağlantı Türü</div>
           <div class="chips">
             <div class="chip chip-fiber on" onclick="toggleChip(this,'fiber')">Fiber</div>
@@ -3223,6 +3236,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     <div class="map-info-drag-handle" aria-hidden="true"></div>
     <div class="info-head"><div class="info-title" id="infoTitle">—</div><button type="button" class="info-close" aria-label="Bölge detayını kapat" onclick="document.getElementById('mapInfo').classList.remove('visible')">×</button></div>
     <div class="map-info-body">
+      <div id="infoMobilNote" style="font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:10px;">📡 Superbox, RedBox gibi ev tipi mobil internet ölçümleri. Hız gün içinde değişebilir.</div>
       <div id="infoHexTechFilter" style="display:none;margin-bottom:8px;flex-wrap:wrap;gap:4px;"></div>
       <div id="infoTechDistribution" style="display:none;margin-bottom:10px;"></div>
       <div class="info-row"><span class="info-label">Ort. İndirme</span><span class="info-val" id="infoDL" style="color:var(--accent)">—</span></div>
@@ -3927,7 +3941,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <div>
         <div style="font-size:16px;font-weight:700;font-family:var(--font-mono);">Veri Ekle</div>
         <div style="font-size:11px;color:var(--text3);margin-top:3px;">İnternet performansını toplulukla paylaş</div>
-        <div style="font-size:10px;color:var(--warn);margin-top:8px;line-height:1.4;">📵 Bu harita <b>sabit internet altyapısı</b> (fiber/DSL/kablo vb.) içindir — lütfen mobil veri (hücresel) ile değil, WiFi/sabit bağlantınızdan veri girin.</div>
+        <div style="font-size:10px;color:var(--warn);margin-top:8px;line-height:1.4;">📵 Telefonunuzun mobil verisiyle ölçüm eklemeyin. Superbox gibi ev tipi mobil internet kullanıyorsanız bağlantı türünde <b>Ev tipi mobil</b> seçin.</div>
       </div>
       <div class="fg">
         <div class="fl">Konum</div>
@@ -4007,7 +4021,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </div>
       <div class="fg">
         <div class="fl">Bağlantı Türü <span style="color:var(--text3);font-weight:400;">(bu ölçümün yapıldığı bağlantı)</span></div>
-        <div class="cbtns"><div class="cbtn fiber" onclick="selConn(this,'fiber')">Fiber</div><div class="cbtn vdsl" onclick="selConn(this,'vdsl')">VDSL</div><div class="cbtn adsl" onclick="selConn(this,'adsl')">ADSL</div><div class="cbtn docsis" onclick="selConn(this,'docsis')">DOCSIS</div></div>
+        <div class="cbtns" style="flex-wrap:wrap;"><div class="cbtn fiber" onclick="selConn(this,'fiber')">Fiber</div><div class="cbtn vdsl" onclick="selConn(this,'vdsl')">VDSL</div><div class="cbtn adsl" onclick="selConn(this,'adsl')">ADSL</div><div class="cbtn docsis" onclick="selConn(this,'docsis')">DOCSIS</div><div class="cbtn mobil" onclick="selConn(this,'mobil')">📡 Ev tipi mobil (Superbox, RedBox vb.)</div></div>
+        <div id="mobilNote" style="display:none;font-size:9px;color:var(--text3);margin-top:4px;line-height:1.4;">Evde sabit duran, SIM kartla çalışan 4.5G/5G modemler içindir. Telefonunuzun mobil verisi veya paylaşımı için kullanmayın. Bu ölçümler haritada ayrı gösterilir.</div>
         <div id="autoConnBadge" style="display:none;font-size:10px;margin-top:6px;align-items:center;gap:6px;color:var(--text2);background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.22);padding:5px 9px;border-radius:6px;line-height:1.4;">
           <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;flex-shrink:0;"></span>
           <span>Ölçülen hızınıza göre seçildi: <b id="autoConnBadgeName" style="color:var(--accent);"></b> <span id="autoConnBadgeNote" style="color:var(--text3);font-size:9.5px;">(Farklı bir teknoloji ise değiştirebilirsiniz)</span></span>
@@ -4054,7 +4069,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         </div>
         <input type="hidden" id="commentInput" value="">
       </div>
-      <div class="fg" style="margin-top:4px;">
+      <div class="fg" id="infraGroup" style="margin-top:4px;">
         <div class="fl">Fiziksel Hat Sahibi <span style="color:var(--text3);font-weight:400;">(biliyorsanız — opsiyonel)</span></div>
         <select class="fs" id="infraSelect" aria-label="Fiziksel altyapı sahibi">
           <option value="">Bilmiyorum / Emin Değilim</option>
@@ -4618,7 +4633,7 @@ CREATE POLICY "Moderatörler ISS yönetir" ON public.iss_list FOR ALL TO authent
         <select class="fs" id="editIss" aria-label="İnternet Servis Sağlayıcı" onchange="checkEditIssValidity()"></select>
         <div id="editIssWarning" style="display:none;font-size:9px;color:var(--warn);font-family:var(--font-mono);margin-top:3px;">⚠ Bu İSS onaylı listede değil — kaydetmek pini haritada göstermez</div>
       </div>
-      <div class="fg"><div class="fl">Bağlantı Türü</div><select class="fs" id="editConn" aria-label="Bağlantı Türü"><option value="fiber">Fiber</option><option value="vdsl">VDSL</option><option value="adsl">ADSL</option><option value="docsis">DOCSIS</option><option value="yok">Altyapı Yok</option></select></div>
+      <div class="fg"><div class="fl">Bağlantı Türü</div><select class="fs" id="editConn" aria-label="Bağlantı Türü"><option value="fiber">Fiber</option><option value="vdsl">VDSL</option><option value="adsl">ADSL</option><option value="docsis">DOCSIS</option><option value="mobil">Ev tipi mobil</option><option value="yok">Altyapı Yok</option></select></div>
       <div class="fg"><div class="fl">DL Hızı (Mbps)</div><input class="fi" type="number" id="editDL" aria-label="İndirme Hızı (Mbps)" placeholder="100"></div>
       <div class="fg"><div class="fl">UL Hızı (Mbps)</div><input class="fi" type="number" id="editUL" aria-label="Yükleme Hızı (Mbps)" placeholder="50"></div>
       <div class="fg"><div class="fl">Paket Hızı DL (Mbps)</div><input class="fi" type="number" id="editPkgDL" aria-label="Paket İndirme Hızı (Mbps)" placeholder="opsiyonel"></div>
@@ -4655,11 +4670,12 @@ CREATE POLICY "Moderatörler ISS yönetir" ON public.iss_list FOR ALL TO authent
     
     <div class="fg" style="margin-bottom:10px;">
       <div class="fl">Bağlantı Türü</div>
-      <div class="cbtns" id="userEditConnWrap">
+      <div class="cbtns" id="userEditConnWrap" style="flex-wrap:wrap;">
         <div class="cbtn fiber" id="userEditConn-fiber" onclick="selConnUserEdit(this,'fiber')">Fiber</div>
         <div class="cbtn vdsl" id="userEditConn-vdsl" onclick="selConnUserEdit(this,'vdsl')">VDSL</div>
         <div class="cbtn adsl" id="userEditConn-adsl" onclick="selConnUserEdit(this,'adsl')">ADSL</div>
         <div class="cbtn docsis" id="userEditConn-docsis" onclick="selConnUserEdit(this,'docsis')">DOCSIS</div>
+        <div class="cbtn mobil" id="userEditConn-mobil" onclick="selConnUserEdit(this,'mobil')">📡 Ev tipi mobil (Superbox, RedBox vb.)</div>
       </div>
       <div id="userEditDocsisNote" style="display:none;font-size:9px;color:var(--text3);margin-top:4px;line-height:1.4;">DOCSIS (Kablo İnternet) seçildiğinde İSS ve Altyapı Sahibi otomatik olarak Türksat Kablonet'e ayarlanır.</div>
     </div>
@@ -5085,6 +5101,7 @@ function toggleUserPinsAccordion() {
 function focusUserPinOnMap(pinId, lat, lng) {
   if (!lat || !lng) return showToast('Konum koordinatı bulunamadı', 'err');
   showPage('harita');
+  setMapNet(isMobilePin(getAllUserPins().find(p => String(p.id) === String(pinId))) ? 'mobil' : 'sabit');
   if (window.innerWidth <= 768 && document.getElementById('mapSidebar')?.classList.contains('mobile-open')) {
     toggleMapSidebar();
   }
@@ -5150,7 +5167,7 @@ function renderUserPinsList() {
           <span style="font-size:8px;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-weight:700;background:${statusBg};color:${statusColor};letter-spacing:0.3px;">${statusText}</span>
         </div>
         <div style="font-size:9.5px;display:flex;align-items:center;justify-content:space-between;gap:4px;">
-          <span><b style="color:${brandColor};">● ${escHtml(p.iss || 'İSS')}</b> · ${escHtml((p.baglanti_turu||'').toUpperCase())}</span>
+          <span><b style="color:${brandColor};">● ${escHtml(p.iss || 'İSS')}</b> · ${escHtml(connLabel(p.baglanti_turu))}</span>
           <span style="font-family:var(--font-mono);font-weight:700;color:${spColor};">${speedText}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;padding-top:4px;border-top:1px dashed var(--border);font-size:9px;">
@@ -6101,7 +6118,7 @@ const SPAM_UL_MAX = 2500; // 1000 -> 2500: simetrik fiber destegi
 // Bağlantı türüne göre gerçekçi azami DL hızı — submitPin() (karantina tetikleyici) ve
 // getSpamReason() (mod paneli rozet) AYNI sabitleri kullanır, ileride yeni tür eklerken
 // burası güncellenir, başka yer değişmez.
-const TYPE_DL_CAP = { adsl: 32, vdsl: 250, docsis: 1200 };
+const TYPE_DL_CAP = { adsl: 32, vdsl: 250, docsis: 1200, mobil: 1500 };
 // DOCSIS yalnızca Türksat altyapısı üzerinden verilir — formdaki otomatik kilit (selConn)
 // ve backend RLS/CHECK kuralı BİREBİR bu sabitleri referans almalı (bkz. SQL migrasyonu).
 const DOCSIS_ISS = 'Türksat Kablonet';
@@ -6238,6 +6255,9 @@ function isNoInfraPin(p) {
   if (!p) return false;
   return !!(p.is_altyapi_yok || (p.baglanti_turu || '').toLowerCase() === 'yok' || canonicalIssName(p.iss) === 'Altyapı Yok');
 }
+// Ev tipi mobil internet (Superbox, RedBox vb.): sabit internetten tamamen bağımsız tutulur
+function isMobilePin(p) { return (p?.baglanti_turu || '').toLowerCase() === 'mobil'; }
+function connLabel(tur) { return (tur || '').toLowerCase() === 'mobil' ? 'EV TİPİ MOBİL' : (tur || '').toUpperCase(); }
 function isApprovedPublicIss(name) {
   const canonical = canonicalIssName(name);
   return approvedIssNames().has(canonical) || canonical === 'Altyapı Yok';
@@ -6248,8 +6268,12 @@ function isPinPublic(p) {
   return p.gorunur === true && !p.is_quarantine && !isSpam(p);
 }
 
+// Tüm harita, istatistik, sıralama ve kıyas ekranları bu listeyi kullanır; mobil ölçümler buraya hiç girmez
 function publicCleanPins(pins) {
-  return pins.filter(p => isPinPublic(p) && isApprovedPublicIss(p.iss));
+  return pins.filter(p => !isMobilePin(p) && isPinPublic(p) && isApprovedPublicIss(p.iss));
+}
+function publicMobilePins() {
+  return (pinsData || []).filter(p => isMobilePin(p) && isPinPublic(p) && isApprovedPublicIss(p.iss));
 }
 
 const POSITIVE_FEEDBACK_TAGS = [
@@ -6413,12 +6437,12 @@ function getSpamReason(p) {
   if (p.gercek_ul > SPAM_UL_MAX) return `Aşırı Upload (${p.gercek_ul} Mbps)`;
   
   const conn = (p.baglanti_turu || '').toLowerCase();
-  if (TYPE_DL_CAP[conn] && p.gercek_dl > TYPE_DL_CAP[conn]) return `${conn.toUpperCase()} Sınırı Aşıldı (${p.gercek_dl} Mbps)`;
+  if (TYPE_DL_CAP[conn] && p.gercek_dl > TYPE_DL_CAP[conn]) return `${connLabel(conn)} Sınırı Aşıldı (${p.gercek_dl} Mbps)`;
   if (p.gercek_ul > p.gercek_dl * 3 && p.gercek_dl > 10) return "Şüpheli Simetrik Hız (UL > DL*3)";
   if ((p.is_quarantine || p.gorunur !== true) && isDuplicateDeviceSubmission(p)) return "Mükerrer Kayıt (Aynı Cihaz & Bölge)";
   
   // Outlier kontrolü
-  if (isOutlier(p.gercek_dl, p.lat, p.lng)) return "Bölge Ortalamasından Sapma";
+  if (!isMobilePin(p) && isOutlier(p.gercek_dl, p.lat, p.lng)) return "Bölge Ortalamasından Sapma";
   
   if (p.is_quarantine) return "Karantina İncelemesi";
   return "";
@@ -6474,8 +6498,8 @@ function getQuarantineReasons(p, groupPins = null) {
       reasons.push({
         type: 'cap_exceeded',
         icon: '⚡',
-        title: `${conn.toUpperCase()} Hız Sınırı Aşımı`,
-        detail: `${conn.toUpperCase()} için ${p.gercek_dl} Mbps fiziksel/teknik sınırın (${cap} Mbps) üzerinde.`
+        title: `${connLabel(conn)} Hız Sınırı Aşımı`,
+        detail: `${connLabel(conn)} için ${p.gercek_dl} Mbps fiziksel/teknik sınırın (${cap} Mbps) üzerinde.`
       });
     }
 
@@ -6506,7 +6530,7 @@ function getQuarantineReasons(p, groupPins = null) {
       });
     }
 
-    if (typeof isOutlier === 'function' && isOutlier(p.gercek_dl, p.lat, p.lng)) {
+    if (!isMobilePin(p) && isOutlier(p.gercek_dl, p.lat, p.lng)) {
       reasons.push({
         type: 'outlier',
         icon: '📈',
@@ -6937,6 +6961,7 @@ function onNoInfraChange(checked) {
       b.style.opacity = '0.4';
     });
     selConnVal = 'yok';
+    setMobilFormState(false);
     // Puanı otomatik 1 yapabiliriz ya da kullanıcıya bırakabiliriz
     if (selScoreVal === 0) {
       const firstScore = document.querySelector('.sbtn');
@@ -7082,7 +7107,7 @@ const IC = {
   'Diğer': '#6b7280', 
   'Altyapı Yok': '#3f3f3f' 
 };
-const ic = iss => { const canonical = canonicalIssName(iss); const item = issListCache.find(i=>canonicalIssName(i.name)===canonical); return (item && item.color) ? item.color : (IC[canonical] || issHashColor(canonical)); }; const cc = t => t==='fiber'?'#9333ea':t==='vdsl'?'#06b6d4':t==='adsl'?'#E53935':t==='docsis'?'#3b82f6':'#888';
+const ic = iss => { const canonical = canonicalIssName(iss); const item = issListCache.find(i=>canonicalIssName(i.name)===canonical); return (item && item.color) ? item.color : (IC[canonical] || issHashColor(canonical)); }; const cc = t => t==='fiber'?'#9333ea':t==='vdsl'?'#06b6d4':t==='adsl'?'#E53935':t==='docsis'?'#3b82f6':t==='mobil'?'#10b981':'#888';
 // diger_altyapilar: yeni format JSON [{iss,tur}] — eski format (ilk sürüm) virgüllü tür listesiydi ("vdsl,docsis"), geriye dönük uyumluluk için ikisini de destekliyoruz.
 function parseDigerAltyapi(raw) {
   if (!raw) return [];
@@ -7366,7 +7391,7 @@ function setColorMode(m) {
 
 function updateFilterIndicator() {
   const isFiltered = (
-    (typeof activeFilters !== 'undefined' && activeFilters.size < 4) ||
+    (mapNet !== 'mobil' && typeof activeFilters !== 'undefined' && activeFilters.size < 4) ||
     // Onaylı ek İSS'ler (D-Smart vb.) sete otomatik eklendiği için boyut
     // karşılaştırması her zaman "filtreli" sonucu veriyordu; artık temel
     // seçeneklerden biri kapalı mı diye bakılıyor.
@@ -7388,6 +7413,41 @@ function updateFilterIndicator() {
   if (resetBtn) {
     resetBtn.classList.toggle('highlight', isFiltered);
   }
+}
+
+let mapNet = 'sabit'; // 'sabit' | 'mobil'
+function currentMapPins() { return mapNet === 'mobil' ? publicMobilePins() : cleanPinsData; }
+function setMapNet(net) {
+  mapNet = net;
+  document.getElementById('mapNetSabit')?.classList.toggle('active', net === 'sabit');
+  document.getElementById('mapNetMobil')?.classList.toggle('active', net === 'mobil');
+  syncInteractiveControlState();
+  const connSec = document.getElementById('connTypeSection');
+  if (connSec) connSec.style.display = net === 'mobil' ? 'none' : '';
+  document.getElementById('mapInfo')?.classList.remove('visible');
+  updateMapStats();
+  updateFilterIndicator();
+  renderHex();
+  renderModPins();
+  if (net === 'mobil' && pinsData.length && !publicMobilePins().length) {
+    showToast('Henüz ev tipi mobil ölçüm yok. İlk ölçümü siz ekleyebilirsiniz.', 'info');
+  }
+}
+let mapStatsOffline = false;
+function updateMapStats(offline = mapStatsOffline) {
+  mapStatsOffline = offline;
+  const el = document.getElementById('mapStats');
+  if (!el || !pinsData.length) return;
+  const offlineTag = offline ? ' <span style="font-size:10px;color:var(--warn);">(çevrimdışı)</span>' : '';
+  if (mapNet === 'mobil') {
+    el.innerHTML = `<span>${publicMobilePins().length}</span> ev tipi mobil ölçüm${offlineTag}`;
+    return;
+  }
+  const speedPins = cleanPinsData.filter(p => !isNoInfraPin(p));
+  const avg = speedPins.length ? Math.round(speedPins.reduce((a,p) => a+p.gercek_dl, 0)/speedPins.length) : 0;
+  const ulPins = speedPins.filter(p => p.gercek_ul > 0);
+  const avgUL = ulPins.length ? Math.round(ulPins.reduce((a,p) => a+p.gercek_ul, 0)/ulPins.length) : 0;
+  el.innerHTML = `<span>${cleanPinsData.length}</span> ölçüm · ↓ <span>${avg}</span>${avgUL ? ` ↑ <span style="color:var(--text2)">${avgUL}</span>` : ''} Mbps${offlineTag}`;
 }
 
 function toggleChip(el, type) {
@@ -8008,12 +8068,7 @@ async function _loadPinsCore() {
       openCompareModal(document.getElementById('compareLocation')?.value);
     }
     
-    const speedPins = cleanPinsData.filter(p => !isNoInfraPin(p));
-    const cnt = cleanPinsData.length;
-    const avg = speedPins.length ? Math.round(speedPins.reduce((a,p) => a+p.gercek_dl, 0)/speedPins.length) : 0;
-    const ulPins = speedPins.filter(p => p.gercek_ul > 0);
-    const avgUL = ulPins.length ? Math.round(ulPins.reduce((a,p) => a+p.gercek_ul, 0)/ulPins.length) : 0;
-    document.getElementById('mapStats').innerHTML = `<span>${cnt}</span> ölçüm · ↓ <span>${avg}</span>${avgUL ? ` ↑ <span style="color:var(--text2)">${avgUL}</span>` : ''} Mbps`;
+    updateMapStats(false);
     hideMapLoading();
   } catch(e) {
     console.warn('loadPins network failure, checking cache...', e);
@@ -8030,12 +8085,7 @@ async function _loadPinsCore() {
         if (document.getElementById('page-istatistik')?.classList.contains('active')) renderStats();
         if (document.getElementById('page-bolge')?.classList.contains('active')) renderRegions();
         
-        const speedPins = cleanPinsData.filter(p => !isNoInfraPin(p));
-        const cnt = cleanPinsData.length;
-        const avg = speedPins.length ? Math.round(speedPins.reduce((a,p) => a+p.gercek_dl, 0)/speedPins.length) : 0;
-        const ulPins = speedPins.filter(p => p.gercek_ul > 0);
-        const avgUL = ulPins.length ? Math.round(ulPins.reduce((a,p) => a+p.gercek_ul, 0)/ulPins.length) : 0;
-        document.getElementById('mapStats').innerHTML = `<span>${cnt}</span> ölçüm · ↓ <span>${avg}</span>${avgUL ? ` ↑ <span style="color:var(--text2)">${avgUL}</span>` : ''} Mbps <span style="font-size:10px;color:var(--warn);">(çevrimdışı)</span>`;
+        updateMapStats(true);
         hideMapLoading();
         showToast('⚠️ Bağlantı yavaş veya kesildi, veriler önbellekten gösteriliyor.', 'warn');
         usedCache = true;
@@ -8062,10 +8112,11 @@ function renderHex() {
   // (daha ince) değerlerine geri alındı.
   const res = z<=5 ? 3 : z<=6 ? 4 : z<=7 ? 5 : z<=9 ? 6 : z<=11 ? 7 : z<=13 ? 8 : z<=15 ? 9 : 10;
   const hexMap = {};
-  cleanPinsData.forEach(p => { 
+  const mobil = mapNet === 'mobil';
+  currentMapPins().forEach(p => { 
     if (!p.lat) return; 
     const isNoInfra = !!(p.is_altyapi_yok || (p.baglanti_turu || '').toLowerCase() === 'yok' || canonicalIssName(p.iss) === 'Altyapı Yok');
-    const matchesTypeFilter = isNoInfra ? (activeFilters.size === 4 || activeFilters.has('yok')) : (activeFilters.has(p.baglanti_turu) || parseDigerAltyapi(p.diger_altyapilar).some(e => activeFilters.has(e.tur))); 
+    const matchesTypeFilter = mobil ? true : isNoInfra ? (activeFilters.size === 4 || activeFilters.has('yok')) : (activeFilters.has(p.baglanti_turu) || parseDigerAltyapi(p.diger_altyapilar).some(e => activeFilters.has(e.tur))); 
     if (!matchesTypeFilter) return; 
     const canonicalIss = canonicalIssName(p.iss); 
     if (!isApprovedPublicIss(canonicalIss)) return; 
@@ -8117,7 +8168,7 @@ function renderModPins() {
   const source = (adminPinsCache && adminPinsCache.length) ? adminPinsCache : pinsData;
   
   source.forEach(p => {
-    if (!p.lat) return;
+    if (!p.lat || isMobilePin(p) !== (mapNet === 'mobil')) return;
     // Moderatör tüm bağlantı türlerini görsün
     const color = colorMode==='hiz' ? speedColor(p.gercek_dl) : memColor(p.puan); 
     const isSpamPin = isSpam(p);
@@ -8138,7 +8189,7 @@ function renderModPins() {
           ${isSpamPin ? '<span style="color:#ef4444;font-size:9px;font-family:var(--font-mono);">⚠ SPAM/ŞÜPHELİ</span><br>' : ''}
           ${isHidden ? '<span style="color:var(--warn);font-size:9px;font-family:var(--font-mono);">🔒 GİZLİ/KARANTİNA</span><br>' : ''}
           ${escHtml(p.iss)} 
-          <span class="popup-badge" style="background:${cc(p.baglanti_turu)}22;color:${cc(p.baglanti_turu)};border:1px solid ${cc(p.baglanti_turu)}">${(p.baglanti_turu||'').toUpperCase()}</span>
+          <span class="popup-badge" style="background:${cc(p.baglanti_turu)}22;color:${cc(p.baglanti_turu)};border:1px solid ${cc(p.baglanti_turu)}">${connLabel(p.baglanti_turu)}</span>
         </div>
         <div class="popup-row"><span class="popup-key">Download</span><span class="popup-val" style="color:${speedColor(p.gercek_dl)}">${speedShapeHtml(p.gercek_dl)}${p.gercek_dl} Mbps</span></div>
         <div class="popup-row"><span class="popup-key">Upload</span><span class="popup-val">${p.gercek_ul||0} Mbps</span></div>
@@ -8168,8 +8219,39 @@ function filterHexInfoByTech(tech) {
   showHexInfo(activeHexAllPins, hexId, tech, true);
 }
 
+// Bölgeyi temsil eden il › ilçe › mahalle: pinlerde en sık geçen kombinasyon
+function hexLocationTitle(pins) {
+  const counts = {};
+  pins.forEach(p => {
+    const key = [p.il, p.ilce, p.mahalle].filter(Boolean).join(' › ');
+    if (key) counts[key] = (counts[key] || 0) + 1;
+  });
+  return Object.entries(counts).sort((a,b) => b[1]-a[1])[0]?.[0] || 'Bilinmeyen Bölge';
+}
+
+// Ev tipi mobil ölçümlerde ortalama gösterilmez, yalnızca ölçümler listelenir
+function showMobileHexInfo(pins, hexId) {
+  const info = document.getElementById('mapInfo');
+  activeHexAllPins = pins;
+  activeHexFilterType = 'all';
+  activeHexPins = pins;
+  const title = '📡 ' + hexLocationTitle(pins);
+  document.getElementById('infoTitle').textContent = title;
+  document.getElementById('reportHexId').value = hexId || '';
+  document.getElementById('reportBolge').value = title;
+  const list = document.getElementById('hexPinsList');
+  list.innerHTML = '';
+  list.style.display = 'none';
+  toggleHexPinsList();
+  document.getElementById('infoBildirBtn').style.display = pins.length < 3 ? 'none' : 'block';
+  info.classList.add('mobil', 'visible');
+  const body = info.querySelector('.map-info-body'); if (body) body.scrollTop = 0;
+}
+
 function showHexInfo(pins, hexId, filterTech = 'all', keepScroll = false) {
   if (!pins || !pins.length) return;
+  if (isMobilePin(pins[0])) return showMobileHexInfo(pins, hexId);
+  document.getElementById('mapInfo').classList.remove('mobil');
   activeHexAllPins = pins;
   activeHexFilterType = filterTech || 'all';
 
@@ -8270,19 +8352,7 @@ function showHexInfo(pins, hexId, filterTech = 'all', keepScroll = false) {
     : pins.filter(p => (p.baglanti_turu || '').toLowerCase() === activeHexFilterType);
   activeHexPins = filteredPins.length ? filteredPins : pins;
 
-  // DUZELTME: eskiden pins[0].il/ilce/mahalle kullaniliyordu → ilk pin
-  // hexagonu temsil etmiyor (farkli mahallede kayitli olabilir, GPS drift vb).
-  // Artik hexagon icerisindeki pinlerin EN SIK gectigi il+ilce+mahalle
-  // kombinasyonu seciliyor (mod); hexagonu gercekten temsil eden konum bu.
-  const _locCount = {};
-  pins.forEach(p => {
-    const key = [p.il, p.ilce, p.mahalle].filter(Boolean).join('\x00');
-    if (key) _locCount[key] = (_locCount[key] || 0) + 1;
-  });
-  const _bestLoc = Object.entries(_locCount).sort((a,b) => b[1]-a[1])[0];
-  const locStr = _bestLoc
-    ? _bestLoc[0].split('\x00').join(' › ')
-    : ([pins[0].il, pins[0].ilce, pins[0].mahalle].filter(Boolean).join(' › ') || 'Bilinmeyen Bölge');
+  const locStr = hexLocationTitle(pins);
   document.getElementById('infoTitle').textContent = locStr;
   document.getElementById('reportHexId').value = hexId||''; document.getElementById('reportBolge').value = locStr;
   const speedPins = activeHexPins.filter(p => !isNoInfraPin(p));
@@ -8618,7 +8688,7 @@ function showHexInfo(pins, hexId, filterTech = 'all', keepScroll = false) {
           ? `📍 ${escHtml(p.mahalle.trim())}`
           : (p.ilce ? `📍 ${escHtml(p.ilce.trim())}` : '📍 Bu Bölge');
         const c = ic(p.iss);
-        const issStr = `<span style="color:${c};font-weight:600;">● ${escHtml(p.iss || 'İSS')}</span> · <span style="color:var(--text3);">${(p.baglanti_turu||'').toUpperCase()}</span>`;
+        const issStr = `<span style="color:${c};font-weight:600;">● ${escHtml(p.iss || 'İSS')}</span> · <span style="color:var(--text3);">${connLabel(p.baglanti_turu)}</span>`;
         const scoreBadge = p.puan ? `<span style="font-size:9px;font-weight:700;color:${memColor(p.puan)}">${memShapeHtml(p.puan)}${p.puan}/10</span>` : '';
         
         const tags = extractValidFeedbackTags(p.yorum);
@@ -8699,7 +8769,7 @@ function toggleHexPinsList() {
           const isOwnPin = p.is_own_pin || (browserFingerprint && p.browser_fp === browserFingerprint);
           const ownPinBadge = isOwnPin ? `<span class="own-pin-badge">Senin Ölçümün</span>` : '';
           const turKey = (p.baglanti_turu || 'diger').toLowerCase();
-          const connBadge = `<span class="hex-pin-conn-badge conn-${escAttr(turKey)}">${escHtml((p.baglanti_turu||'').toUpperCase())}</span>`;
+          const connBadge = `<span class="hex-pin-conn-badge conn-${escAttr(turKey)}">${escHtml(connLabel(p.baglanti_turu))}</span>`;
           const extraBadges = parseDigerAltyapi(p.diger_altyapilar).map(e=>`<span class="hex-pin-sub-badge" title="${escAttr(e.iss||'')}">+${e.iss ? escHtml(e.iss)+' ' : ''}${escHtml((e.tur || '').toUpperCase())}</span>`).join('');
           const actions = isOwnPin ? `
             <div class="user-pin-actions">
@@ -10808,7 +10878,7 @@ function checkSpeedAndConnSuggestion(silent = false) {
   const badgeNote = document.getElementById('autoConnBadgeNote');
 
   // Kullanıcı özellikle DOCSIS seçtiyse bozma
-  if (selConnVal === 'docsis' && connUserManuallyChanged) return;
+  if (selConnVal === 'mobil' || (selConnVal === 'docsis' && connUserManuallyChanged)) return;
 
   let suggestedType = null;
   let reasonText = '';
@@ -10873,6 +10943,13 @@ function autoDetectLinkType() {
   const el = v ? document.querySelector(`#linkTypeRow .cbtn[data-v="${v}"]`) : null;
   if (el) selLinkType(el, true);
 }
+// Mobil internette fiziksel hat olmadığı için hat sahibi sorulmaz
+function setMobilFormState(on) {
+  const note = document.getElementById('mobilNote');
+  if (note) note.style.display = on ? 'block' : 'none';
+  const group = document.getElementById('infraGroup');
+  if (group) group.style.display = on ? 'none' : '';
+}
 function selConn(el,type,fromAuto = false) {
   if (!fromAuto) {
     connUserManuallyChanged = true;
@@ -10880,7 +10957,7 @@ function selConn(el,type,fromAuto = false) {
     const badgeName = document.getElementById('autoConnBadgeName');
     const badgeNote = document.getElementById('autoConnBadgeNote');
     if (badge && badgeName) {
-      const typeNames = { fiber: 'Fiber', vdsl: 'VDSL', adsl: 'ADSL', docsis: 'DOCSIS' };
+      const typeNames = { fiber: 'Fiber', vdsl: 'VDSL', adsl: 'ADSL', docsis: 'DOCSIS', mobil: 'Ev tipi mobil' };
       badgeName.textContent = typeNames[type] || type.toUpperCase();
       if (badgeNote) badgeNote.textContent = '(Elle seçildi)';
       badge.style.display = 'flex';
@@ -10902,6 +10979,7 @@ function selConn(el,type,fromAuto = false) {
   const infraSel = document.getElementById('infraSelect');
   const docsisNote = document.getElementById('docsisNote');
   if (docsisNote) docsisNote.style.display = (type === 'docsis') ? 'block' : 'none';
+  setMobilFormState(type === 'mobil');
   if (type === 'docsis') {
     // DOCSIS yalnızca Türksat altyapısı üzerinden veriliyor — İSS ve Altyapı Sahibi otomatik sabitlenir, değiştirilemez.
     // NOT: issSel.value'yu DOCSIS_ISS sabitine direkt atamıyoruz — eğer mod panelindeki İSS listesinde
@@ -11051,7 +11129,7 @@ async function submitPin() {
     // doğrulanmış moderatör girişi muaf tutulur.
     const isModeratorSession = isModLoggedIn && !!sessCheck?.session?.access_token;
     if (!isModeratorSession) {
-      return showToast('📵 Bu harita sabit internet altyapısını ölçer. Mobil veri (hücresel) ile veri eklenemez — lütfen WiFi/sabit bağlantınızdan tekrar deneyin.', 'err');
+      return showToast('📵 Telefonunuzun mobil verisiyle ölçüm eklenemez. Lütfen evinizdeki internete Wi-Fi ile bağlanıp tekrar deneyin.', 'err');
     }
   }
 
@@ -11179,7 +11257,7 @@ async function submitPin() {
   const submissionToken = btoa(Date.now() + '-' + Math.random());
   
   const isCustomIss = !isAltyapiYok && issVal === 'Diğer' && !!customIss;
-  const outlier = !isAltyapiYok && isOutlier(dl, pinLat, pinLng);
+  const outlier = !isAltyapiYok && selConnVal !== 'mobil' && isOutlier(dl, pinLat, pinLng);
   let rateQuarantine = shouldQuarantine();
   // Tür bazlı gerçekçilik kontrolü — örn. ADSL için 32 Mbps üstü, DOCSIS için 1200 Mbps üstü
   // beyan edilen download hızı: veri silinmiyor/reddedilmiyor, sadece moderatör incelemesine düşüyor.
@@ -11235,7 +11313,8 @@ async function submitPin() {
     }
 
     // 2) Aynı konum/ilçede (2 km çapında veya aynı ilçede) 24 saat içinde aynı İSS tekrar girilirse engelle (bağlantı türü farklı seçilse bile)
-    const sameIss = canonicalIssName(p.iss) === finalIss;
+    // Sabit ve mobil ölçüm birbirinin tekrarı sayılmaz
+    const sameIss = canonicalIssName(p.iss) === finalIss && isMobilePin(p) === (selConnVal === 'mobil');
     if (sameIss && (distMeters < 2000 || sameDistrict)) {
       submitBtn.disabled = false; submitBtn.textContent = '📍 Veriyi Paylaş';
       return showToast(`⚠ ${finalIss} için son 24 saat içinde bu bölgede zaten ölçüm girdiniz. Yeni kayıt açmak yerine mevcut ölçümünüzü güncelleyebilirsiniz.`, 'warn');
@@ -11267,7 +11346,7 @@ async function submitPin() {
     iss: finalIss, 
     baglanti_turu:selConnVal || (isAltyapiYok ? 'yok' : null), 
     diger_altyapilar: extraAltyapiList.length ? JSON.stringify(extraAltyapiList) : null,
-    altyapi_sahibi:document.getElementById('infraSelect').value||null, 
+    altyapi_sahibi: selConnVal === 'mobil' ? null : (document.getElementById('infraSelect').value||null), 
     paket_hizi: pkgDL, paket_hizi_dl: pkgDL, paket_hizi_ul: (pkgUL && pkgUL > 0) ? pkgUL : null, 
     gercek_dl:dl, gercek_ul:ul, 
     ...speedMetaFields(!isAltyapiYok && speedVerified ? appliedSpeedMeta : null),
@@ -11289,7 +11368,8 @@ async function submitPin() {
     ul,
     ping: pinPayload.ping,
     iss: finalIss,
-    conn: selConnVal ? selConnVal.toUpperCase() : (isAltyapiYok ? 'YOK' : ''),
+    mobil: selConnVal === 'mobil',
+    conn: selConnVal ? connLabel(selConnVal) : (isAltyapiYok ? 'YOK' : ''),
     il: pinPayload.il || document.getElementById('ilInput')?.value || '',
     ilce: pinPayload.ilce ? (pinPayload.mahalle ? `${pinPayload.ilce} (${pinPayload.mahalle})` : pinPayload.ilce) : (document.getElementById('ilceInput')?.value || ''),
     puan: pinPayload.puan || null,
@@ -11316,7 +11396,7 @@ async function submitPin() {
     if (isAltyapiYok) markSubmitNoInfra();
     
     if (quarantine) {
-      const reason = outlier ? '⚠ Bölge ortalamasından sapma' : (capExceeded ? `⚠ ${(selConnVal || '').toUpperCase()} için olağan dışı yüksek hız` : (rateQuarantine ? '⚠ Hızlı giriş algılandı' : '⚠ Verini aldık'));
+      const reason = outlier ? '⚠ Bölge ortalamasından sapma' : (capExceeded ? `⚠ ${connLabel(selConnVal)} için olağan dışı yüksek hız` : (rateQuarantine ? '⚠ Hızlı giriş algılandı' : '⚠ Verini aldık'));
       showToast(`${reason} — incelemeye alındı`, 'warn');
       showThankyou(thankyouData);
     } else {
@@ -11701,7 +11781,7 @@ async function saveUserEdit() {
     // doğrulanmış moderatör girişi muaf tutulur.
     const isModeratorSessionEdit = isModLoggedIn && !!sessCheckEdit?.session?.access_token;
     if (!isModeratorSessionEdit) {
-      return showToast('📵 Bu harita sabit internet altyapısını ölçer. Mobil veri (hücresel) ile güncelleme yapılamaz — lütfen WiFi/sabit bağlantınızdan tekrar deneyin.', 'err');
+      return showToast('📵 Telefonunuzun mobil verisiyle güncelleme yapılamaz. Lütfen evinizdeki internete Wi-Fi ile bağlanıp tekrar deneyin.', 'err');
     }
   }
 
@@ -11755,6 +11835,8 @@ async function saveUserEdit() {
   if (connType === 'docsis') {
     payload.iss = DOCSIS_ISS;
     payload.altyapi_sahibi = DOCSIS_ALTYAPI;
+  } else if (connType === 'mobil') {
+    payload.altyapi_sahibi = null;
   }
   
   const pin = pinsData.find(p => String(p.id) === String(pinId))
@@ -11769,7 +11851,7 @@ async function saveUserEdit() {
   }
 
   if (!isStillNoInfra && pin && Number.isFinite(dl) && (pin.gercek_dl !== dl || pin.gercek_ul !== ul)) {
-    const outlier = isOutlier(dl, pin.lat, pin.lng);
+    const outlier = connType !== 'mobil' && isOutlier(dl, pin.lat, pin.lng);
     const capExceeded = TYPE_DL_CAP[connType] && dl > TYPE_DL_CAP[connType];
     if (outlier || capExceeded) {
       payload.gorunur = false;
@@ -11939,7 +12021,7 @@ async function deleteAndRecreatePin() {
   }
 }
 
-function resetPinForm() { pinLat=null; pinLng=null; if(pinMarker){maps.pin.removeLayer(pinMarker);pinMarker=null;} document.getElementById('locDot').classList.remove('set'); document.getElementById('locText').textContent='Henüz seçilmedi';['issSelect','infraSelect','ilInput','ilceInput','mahalleInput','sokakInput','dlSpeed','ulSpeed','packageSpeedDL','packageSpeedUL','commentInput'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); const mIl=document.getElementById('manualIl'); if(mIl) mIl.value=''; const mIlce=document.getElementById('manualIlce'); if(mIlce){mIlce.innerHTML='<option value="">Önce il seçin</option>';mIlce.disabled=true;} const mMah=document.getElementById('manualMahalle'); if(mMah){mMah.innerHTML='<option value="">Önce ilçe seçin</option>';mMah.disabled=true;} const mSok=document.getElementById('manualSokak'); if(mSok){mSok.innerHTML='<option value="">Önce mahalle seçin</option>';mSok.disabled=true;} const issSelReset=document.getElementById('issSelect'); if(issSelReset) issSelReset.disabled=false; const infraSelReset=document.getElementById('infraSelect'); if(infraSelReset) infraSelReset.disabled=false; const docsisNoteReset=document.getElementById('docsisNote'); if(docsisNoteReset) docsisNoteReset.style.display='none'; toggleCustomIss(''); document.querySelectorAll('.cbtn,.sbtn').forEach(b=>b.classList.remove('sel')); document.querySelectorAll('#feedbackTags .feedback-tag').forEach(t => t.classList.remove('sel')); selConnVal=''; selLinkVal=''; selScoreVal=0; connUserManuallyChanged=false; const connBdg=document.getElementById('autoConnBadge'); if(connBdg) connBdg.style.display='none'; setSpeedEntryMode('builtin'); document.getElementById('speedVerifiedBadge')?.classList.remove('show'); speedVerifiedByTest = false; stResults = null; appliedSpeedMeta = null; const kvkkCheck = document.getElementById('kvkkCheck');
+function resetPinForm() { setMobilFormState(false); pinLat=null; pinLng=null; if(pinMarker){maps.pin.removeLayer(pinMarker);pinMarker=null;} document.getElementById('locDot').classList.remove('set'); document.getElementById('locText').textContent='Henüz seçilmedi';['issSelect','infraSelect','ilInput','ilceInput','mahalleInput','sokakInput','dlSpeed','ulSpeed','packageSpeedDL','packageSpeedUL','commentInput'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); const mIl=document.getElementById('manualIl'); if(mIl) mIl.value=''; const mIlce=document.getElementById('manualIlce'); if(mIlce){mIlce.innerHTML='<option value="">Önce il seçin</option>';mIlce.disabled=true;} const mMah=document.getElementById('manualMahalle'); if(mMah){mMah.innerHTML='<option value="">Önce ilçe seçin</option>';mMah.disabled=true;} const mSok=document.getElementById('manualSokak'); if(mSok){mSok.innerHTML='<option value="">Önce mahalle seçin</option>';mSok.disabled=true;} const issSelReset=document.getElementById('issSelect'); if(issSelReset) issSelReset.disabled=false; const infraSelReset=document.getElementById('infraSelect'); if(infraSelReset) infraSelReset.disabled=false; const docsisNoteReset=document.getElementById('docsisNote'); if(docsisNoteReset) docsisNoteReset.style.display='none'; toggleCustomIss(''); document.querySelectorAll('.cbtn,.sbtn').forEach(b=>b.classList.remove('sel')); document.querySelectorAll('#feedbackTags .feedback-tag').forEach(t => t.classList.remove('sel')); selConnVal=''; selLinkVal=''; selScoreVal=0; connUserManuallyChanged=false; const connBdg=document.getElementById('autoConnBadge'); if(connBdg) connBdg.style.display='none'; setSpeedEntryMode('builtin'); document.getElementById('speedVerifiedBadge')?.classList.remove('show'); speedVerifiedByTest = false; stResults = null; appliedSpeedMeta = null; const kvkkCheck = document.getElementById('kvkkCheck');
   if (kvkkCheck) { kvkkCheck.checked = false; }
   const sBtn = document.getElementById('submitBtn');
   if (sBtn) { sBtn.disabled = false; sBtn.textContent = '📍 Veriyi Paylaş'; }
@@ -12957,7 +13039,7 @@ function filterModYorumList() {
     const tarihStr = tarih.toLocaleDateString('tr-TR');
     const saatStr = tarih.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     const brandColor = ic(p.iss);
-    const connType = (p.baglanti_turu || 'fiber').toUpperCase();
+    const connType = connLabel(p.baglanti_turu || 'fiber');
     const locStr = [p.il, p.ilce, p.mahalle].filter(Boolean).map(s => escHtml(s.trim())).join(' › ') || '—';
     const tags = extractValidFeedbackTags(p.yorum);
 
@@ -13069,7 +13151,7 @@ async function loadSikayetler() {
             <div style="flex:1">
               ${header}
               ${spam?'<div style="color:var(--danger);font-size:9px;font-family:var(--font-mono);margin-bottom:4px;">⚠ SPAM/ŞÜPHELİ</div>':''}${quarantine?'<div style="color:var(--warn);font-size:9px;font-family:var(--font-mono);margin-bottom:4px;">🔒 KARANTİNA</div>':''}
-              <div class="mod-info">${escHtml(p.iss)} · ${(p.baglanti_turu||'').toUpperCase()} · ${p.gercek_dl}↓ / ${p.gercek_ul||0}↑ Mbps${allSame&&isMulti?' <span style="color:var(--text3);font-size:9px">(tümü aynı)</span>':''}</div>
+              <div class="mod-info">${escHtml(p.iss)} · ${connLabel(p.baglanti_turu)} · ${p.gercek_dl}↓ / ${p.gercek_ul||0}↑ Mbps${allSame&&isMulti?' <span style="color:var(--text3);font-size:9px">(tümü aynı)</span>':''}</div>
               <div class="mod-meta">
                 <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--accent);margin-bottom:3px;">
                   ${isMulti ? `🔖 Veri No: #${gPins.map(x=>x.id).join(', #')}` : `🔖 Veri No: #${p.id}`}
@@ -13353,7 +13435,7 @@ function buildRaporScopeAndPinHtml(r, pin, siblingGroups) {
   let pinInfo = '';
   if (r.pin_id) {
     pinInfo = pin
-      ? `<span style="color:var(--text2);font-weight:700;">${escHtml(pin.iss||'—')}</span> · <span style="color:${cc(pin.baglanti_turu)}">${(pin.baglanti_turu||'').toUpperCase()}</span> · ${pin.gercek_dl||'?'} Mbps <span title="${escHtml(r.pin_id||'')}" style="opacity:.5;font-family:var(--font-mono);">(${escHtml(r.pin_id.slice(0,8))}…)</span>`
+      ? `<span style="color:var(--text2);font-weight:700;">${escHtml(pin.iss||'—')}</span> · <span style="color:${cc(pin.baglanti_turu)}">${connLabel(pin.baglanti_turu)}</span> · ${pin.gercek_dl||'?'} Mbps <span title="${escHtml(r.pin_id||'')}" style="opacity:.5;font-family:var(--font-mono);">(${escHtml(r.pin_id.slice(0,8))}…)</span>`
       : `<span style="color:var(--warn);">⚠ Bu pin artık bulunamıyor — silinmiş olabilir</span>`;
   } else {
     pinInfo = `<span style="color:var(--text3);font-size:10px;">ℹ️ Bu bildirim tekil bir kullanıcı pinine bağlı değildir; bölgenin genel altyapısıyla ilgilidir.</span>`;
@@ -13489,7 +13571,7 @@ function renderReportCard(r, isGecmis = false) {
     pinInfoHtml = `
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <span style="font-weight:700;color:var(--text);">${escHtml(pin.iss||'—')}</span> ·
-        <span style="color:${cc(pin.baglanti_turu)};font-weight:600;">${(pin.baglanti_turu||'').toUpperCase()}</span> ·
+        <span style="color:${cc(pin.baglanti_turu)};font-weight:600;">${connLabel(pin.baglanti_turu)}</span> ·
         <span>⚡ ${pin.gercek_dl||'?'} Mbps</span>
       </div>
     `;
@@ -13507,7 +13589,7 @@ function renderReportCard(r, isGecmis = false) {
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <b style="font-family:var(--font-mono);color:var(--accent);">#${escHtml(p.id)}</b>
             <span style="font-weight:600;color:var(--text);">${escHtml(p.iss||'—')}</span>
-            <span style="color:${cc(p.baglanti_turu)};font-size:10px;font-weight:700;">${(p.baglanti_turu||'').toUpperCase()}</span>
+            <span style="color:${cc(p.baglanti_turu)};font-size:10px;font-weight:700;">${connLabel(p.baglanti_turu)}</span>
             <span style="font-family:var(--font-mono);font-size:10.5px;">⚡ ${p.gercek_dl||0}M / ↑ ${p.gercek_ul||0}M</span>
             ${isQuarantine} ${isHidden}
           </div>
@@ -13678,7 +13760,7 @@ async function openEditModal(id) {
     if (currentIss && !getAllIss().includes(currentIss)) { const extras = getExtraIss(); extras.push(currentIss); saveExtraIss(extras); }
     buildIssOptions(editIssSel, currentIss);
     checkEditIssValidity();
-    document.getElementById('editConn').value=['fiber','vdsl','adsl','docsis','yok'].includes(p.baglanti_turu) ? p.baglanti_turu : 'fiber'; document.getElementById('editDL').value=p.gercek_dl||''; document.getElementById('editUL').value=p.gercek_ul||''; document.getElementById('editPkgDL').value=p.paket_hizi_dl||p.paket_hizi||''; document.getElementById('editPkgUL').value=p.paket_hizi_ul||''; document.getElementById('editPuan').value=p.puan||''; document.getElementById('editGorunur').value=String(p.gorunur!==false); document.getElementById('editModNote').value=p.mod_notu||'';
+    document.getElementById('editConn').value=['fiber','vdsl','adsl','docsis','mobil','yok'].includes(p.baglanti_turu) ? p.baglanti_turu : 'fiber'; document.getElementById('editDL').value=p.gercek_dl||''; document.getElementById('editUL').value=p.gercek_ul||''; document.getElementById('editPkgDL').value=p.paket_hizi_dl||p.paket_hizi||''; document.getElementById('editPkgUL').value=p.paket_hizi_ul||''; document.getElementById('editPuan').value=p.puan||''; document.getElementById('editGorunur').value=String(p.gorunur!==false); document.getElementById('editModNote').value=p.mod_notu||'';
     const editPinFeedback = document.getElementById('editPinFeedback');
     if (editPinFeedback) {
       if (p.yorum && p.yorum.trim()) {
@@ -13865,7 +13947,7 @@ async function loadStatEditTable(search) {
     }
     tbody.innerHTML = pins.map(p => `<tr id="se_${escAttr(p.id)}">
       <td style="font-size:11px;font-weight:700;">${escHtml(p.iss)}</td>
-      <td><span style="color:${cc(p.baglanti_turu)};font-family:var(--font-mono);font-size:10px">${escHtml((p.baglanti_turu||'').toUpperCase())}</span></td>
+      <td><span style="color:${cc(p.baglanti_turu)};font-family:var(--font-mono);font-size:10px">${escHtml(connLabel(p.baglanti_turu))}</span></td>
       <td><input class="fi" type="number" value="${p.gercek_dl||''}" id="se_dl_${escAttr(p.id)}" aria-label="DL Hızı Mbps" style="padding:4px 8px;font-size:11px;width:70px;"></td>
       <td><input class="fi" type="number" value="${p.gercek_ul||''}" id="se_ul_${escAttr(p.id)}" aria-label="UL Hızı Mbps" style="padding:4px 8px;font-size:11px;width:70px;"></td>
       <td><input class="fi" type="number" min="1" max="10" value="${p.puan||''}" id="se_puan_${escAttr(p.id)}" aria-label="Memnuniyet Puanı" style="padding:4px 8px;font-size:11px;width:55px;"></td>
@@ -14464,7 +14546,7 @@ function updateCompareData() {
 
     const techCounts = {};
     pins.forEach(p => {
-      const t = (p.baglanti_turu || '').toUpperCase();
+      const t = connLabel(p.baglanti_turu);
       if (t && t !== 'YOK') techCounts[t] = (techCounts[t] || 0) + 1;
     });
     const topTech = Object.entries(techCounts).sort((a,b) => b[1] - a[1])[0]?.[0] || '—';
@@ -14859,7 +14941,7 @@ function showSearchResultCard(targetLat, targetLng, title, sub) {
   }
 
   // 1. Koordinata göre en yakın pinleri bul (~3.5 km yarıçapında)
-  let matchedPins = (cleanPinsData || []).filter(p => {
+  let matchedPins = (currentMapPins() || []).filter(p => {
     if (!p.lat || !p.lng) return false;
     return getDistanceKm(targetLat, targetLng, p.lat, p.lng) <= 3.5;
   });
@@ -14867,7 +14949,7 @@ function showSearchResultCard(targetLat, targetLng, title, sub) {
   // 2. Eğer yakınlarda pin yoksa isim eşleşmesi dene (İlçe/Mahalle/İl)
   if (!matchedPins.length && title) {
     const tLower = title.toLocaleLowerCase('tr-TR');
-    matchedPins = (cleanPinsData || []).filter(p => {
+    matchedPins = (currentMapPins() || []).filter(p => {
       const ilce = (p.ilce || '').toLocaleLowerCase('tr-TR');
       const il = (p.il || '').toLocaleLowerCase('tr-TR');
       const mah = (p.mahalle || '').toLocaleLowerCase('tr-TR');
@@ -14882,6 +14964,7 @@ function showSearchResultCard(targetLat, targetLng, title, sub) {
     const titleEl = document.getElementById('infoTitle');
     if (titleEl && displayTitle) titleEl.textContent = '📍 ' + displayTitle;
   } else {
+    document.getElementById('mapInfo')?.classList.remove('mobil');
     activeHexPins = [];
     document.getElementById('infoTitle').textContent = '📍 ' + displayTitle;
     const dlEl = document.getElementById('infoDL'); if (dlEl) { dlEl.textContent = '—'; dlEl.style.color = 'var(--text3)'; }
@@ -14890,7 +14973,7 @@ function showSearchResultCard(targetLat, targetLng, title, sub) {
     document.getElementById('infoCount').textContent = '0 ölçüm';
     document.getElementById('infoISS').innerHTML = `
       <div style="padding:14px 10px;text-align:center;background:var(--surface2);border-radius:8px;border:1px dashed var(--border);margin-top:6px;">
-        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Bu bölgede henüz kayıtlı altyapı testi bulunmuyor.</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Bu bölgede henüz kayıtlı ölçüm bulunmuyor.</div>
         <div style="font-size:10px;color:var(--text3);margin-bottom:10px;">İlk ölçümü siz ekleyerek haritanın gelişmesine katkı sağlayabilirsiniz!</div>
         <button class="btn-primary" style="font-size:11px;padding:6px 14px;" onclick="showPage('pin')">+ Bu Konum İçin Ölçüm Ekle</button>
       </div>
@@ -14986,6 +15069,7 @@ function closeThankyou() {
 function goToSubmittedLocation() {
   closeThankyou();
   showPage('harita');
+  setMapNet(lastSubmittedData?.mobil ? 'mobil' : 'sabit');
   if (!lastSubmittedLatLng) return;
   const target = lastSubmittedLatLng;
 
@@ -15230,7 +15314,7 @@ function openScoreCardModal(source) {
     if (!cardData.il && typeof currentProvince !== 'undefined' && currentProvince) {
       cardData.il = currentProvince;
     }
-    if (typeof selConnVal !== 'undefined' && selConnVal) cardData.conn = selConnVal.toUpperCase();
+    if (typeof selConnVal !== 'undefined' && selConnVal) cardData.conn = connLabel(selConnVal);
     if (noInfra && noInfra.checked) cardData.isAltyapiYok = true;
   }
 
@@ -17119,7 +17203,7 @@ function pwaDismiss() {
   setInterval(function () { if (!document.hidden) refresh(); }, 300000);
 
   function visibleOf(list) {
-    return list.filter(function (p) { return p.gorunur === true && !p.is_quarantine && !isSpam(p) && isApprovedPublicIss(p.iss); });
+    return list.filter(function (p) { return !isMobilePin(p) && p.gorunur === true && !p.is_quarantine && !isSpam(p) && isApprovedPublicIss(p.iss); });
   }
   if (typeof updateModStatsSummary === 'function') {
     var orig = updateModStatsSummary;

@@ -1,4 +1,4 @@
-const CACHE = 'iharita-v148';
+const CACHE = 'iharita-v149';
 const ASSETS = [
   '/',
   '/index.html',
